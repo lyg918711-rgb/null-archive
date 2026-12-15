@@ -1,0 +1,8 @@
+Level 0 surface textures
+
+This work is based on "Backrooms Level 0 (PSX)" by 3D Workshop:
+https://sketchfab.com/3d-models/backrooms-level-0-psx-e0be2a42246d4d0fa13d604324e18a44
+https://sketchfab.com/TimonPokemon
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/

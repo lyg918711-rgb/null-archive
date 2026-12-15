@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>后室 Level 37</title>
+<meta name="claude:search" content="A walkable first-person 3D scene of Backrooms Level 37, the endless white-tiled poolrooms. You walk, wade, swim and dive through an arched bathhouse, a rotunda with a spiral staircase, a flooded barrel tunnel, a dark vaulted cistern, a hall of round columns and a corridor of light slits, on phone or desktop. Built with three.js, with water reflections, caustics, warm daylight shafts and a quality switch. Also known as the Poolrooms or Sublimity.">
+<style>
+/* VOICE: quiet, dreamlike, a little uneasy; the scene does the talking
+   IDEA: a first-person walk through tiled poolrooms lit by unseen daylight
+   PICTURE: the full-screen 3D scene itself
+   COLOUR and TYPE: warm tile white, pool teal #2f8f93, ink #13292b; system sans
+   LAYOUT: full-bleed canvas, small frosted chips in the corners, one intro card */
+:root{color-scheme:light dark;--ink:#13292b;--chip:rgba(247,246,240,.74);--line:rgba(19,41,43,.14);--teal:#2f8f93}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#d9dcd4;color:var(--ink);font:15px/1.5 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.chip{background:var(--chip);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px}
+#top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px);pointer-events:none}
+#name{padding:8px 12px;font-size:14px;line-height:1.3}
+#name b{display:block;font-size:16px}
+#name span{color:#3d6466;font-size:13px}
+#btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;pointer-events:auto}
+button{font:inherit;color:var(--ink);cursor:pointer}
+#btns button{min-width:44px;min-height:44px;padding:0 12px}
+#btns button[aria-pressed=true]{background:rgba(47,143,147,.85);color:#fff}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#map{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 64px);width:260px;height:184px;display:none;padding:4px}
+#map canvas{width:100%;height:100%;display:block;border-radius:8px}
+#credit{position:fixed;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 8px);max-width:min(560px,calc(100% - 140px));padding:5px 10px;font-size:13px;color:#2f5254;line-height:1.4}
+#credit a{color:inherit}
+#area{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);padding:6px 14px;font-size:15px;opacity:0;transition:opacity .8s;pointer-events:none;white-space:nowrap}
+#dive{position:fixed;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 64px);width:76px;height:76px;border-radius:50%;display:none;font-size:15px;touch-action:none}
+#jump-btn{position:fixed;right:calc(env(safe-area-inset-right) + 106px);bottom:calc(env(safe-area-inset-bottom) + 64px);width:76px;height:76px;border:1px solid rgba(255,255,255,.8);border-radius:50%;background:rgba(220,245,242,.78);color:#285255;display:none;touch-action:none}
+#dive.on{background:rgba(47,143,147,.85);color:#fff}
+#exit,#memory{position:fixed;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 152px);min-height:48px;padding:0 16px;border-radius:10px;border:0;background:rgba(47,143,147,.92);color:#fff;font-size:15px;z-index:2}
+#exit[hidden],#memory[hidden]{display:none}
+#climbFade{position:fixed;inset:0;z-index:5;pointer-events:none;background:#fff;opacity:0}
+#stick{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.14);display:none;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(255,255,255,.8)}
+#uw{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at center,rgba(80,190,190,.025) 35%,rgba(15,75,80,.3) 100%)}
+#intro{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(214,222,214,.35)}
+#card{width:min(480px,100%);padding:22px 22px 18px;max-height:calc(100% - 20px);overflow:auto}
+#card h1{margin:0 0 4px;font-size:30px;line-height:1.1;font-weight:700}
+#card .sub{margin:0 0 10px;color:#3d6466}
+#card ul{margin:10px 0 16px;padding-left:18px}
+#card li{margin:4px 0}
+#go{width:100%;min-height:48px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-size:17px}
+#go:disabled{opacity:.6}
+#msg{color:#9a2c1c;margin:8px 0 0}
+@media(max-width:600px){#area{top:auto;bottom:calc(env(safe-area-inset-bottom) + 160px)}#name span{display:none}#map{width:200px;height:142px}#credit{font-size:12px;max-width:calc(100% - 110px)}#btns button{padding:0 9px}}
+@media(hover:none){#dive,#jump-btn{display:block}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Level 37 三维场景"></canvas>
+<div id="uw"></div>
+<div id="top">
+  <div id="name" class="chip"><b>Level 37</b><span>Sublimity · 泳池间</span></div>
+  <div id="btns">
+    <button id="bq" class="chip">画质：精致</button>
+    <button id="bmap" class="chip" aria-pressed="false">地图</button>
+    <button id="bsnd" class="chip" aria-pressed="false">声音</button>
+    <button id="bhelp" class="chip">说明</button>
+  </div>
+</div>
+<div id="map" class="chip"><canvas id="mc" width="260" height="184"></canvas></div>
+<div id="area" class="chip"></div>
+<button id="dive" class="chip" aria-label="按住下潜">下潜</button>
+<button id="jump-btn" class="chip" type="button" aria-label="跳跃">跳跃</button>
+<button id="memory" hidden>拾取记忆页 03 · 水面之下</button>
+<button id="exit" hidden>攀上梯子 · 前往下一层</button>
+<div id="climbFade" aria-hidden="true"></div>
+<div id="stick"><div id="knob"></div></div>
+<div id="credit" class="chip">场景依据 Backrooms Wikidot 条目 <a href="https://backrooms-pantheon.wikidot.com/level-37" target="_blank" rel="noopener">Level 37「Sublimity」</a> 的文字设定原创建模，原文采用 CC BY-SA 3.0 许可。</div>
+<div id="intro">
+  <div id="card" class="chip">
+    <h1>Level 37</h1>
+    <p class="sub">无尽的白瓷砖泳池与走廊。水是温的，一直在轻轻起伏。光从看不见的开口斜斜地照进来，有些地方没有光。</p>
+    <p class="sub">可选支线「深水区」连接拱廊浴池与螺旋楼梯圆厅。拱廊浴池一侧的干燥池沿设有自动检查点，旁边留着一张纸。沿蓝灯下潜至 3 米，穿过潜廊。松开下潜键即可上浮。</p>
+    <ul>
+      <li><b>电脑：</b>WASD 或方向键走动，Shift 奔跑，鼠标拖动观察。岸上按空格跳跃、C 蹲下或起身。游泳时按住 C 下潜，按空格加快上浮。</li>
+      <li><b>手机：</b>左半屏拖动走路，右半屏拖动看四周；陆地上点「跳跃」，水里按住「下潜」潜水。</li>
+      <li>在拱顶蓄水厅找到通向天窗的梯子，靠近后按 E 或点击屏幕按钮，前往下一层。</li>
+      <li>走进深水会自动浮在水面上。卡顿时可以把右上角的画质切到「流畅」。</li>
+    </ul>
+    <button id="go" disabled>加载中…</button>
+    <p id="msg" hidden></p>
+  </div>
+</div>
+<div id="toast" class="chip" style="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 70px);transform:translateX(-50%);padding:6px 14px;display:none"></div>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { createPosture } from '../player-posture.js';
+import { createEmbeddedSession } from '../embedded-session.js';
+import { createFrameRateSample } from '../frame-rate-sample.js';
+import { createJellies } from './jelly.js';
+{
+const $=id=>document.getElementById(id);
+const WL=0,MX=130,MZ=92,RES=4,GW=MX*RES,GH=MZ*RES;
+const FLOOR=new Float32Array(GW*GH).fill(-99),SOLID=new Uint8Array(GW*GH).fill(1),CEIL=new Float32Array(GW*GH).fill(3);
+const LIT=new Float32Array(MX*MZ).fill(.5),OV=[],later=[],AREAS=[];
+const gi=(x,z)=>{const i=Math.floor(x*RES),j=Math.floor(z*RES);return(i<0||j<0||i>=GW||j>=GH)?-1:j*GW+i;};
+function paint(a,x0,z0,x1,z1,v,test){const r=a===LIT?1:RES,w=a===LIT?MX:GW,h=a===LIT?MZ:GH;
+  for(let j=Math.max(0,Math.floor(z0*r));j<Math.min(h,Math.ceil(z1*r));j++)for(let i=Math.max(0,Math.floor(x0*r));i<Math.min(w,Math.ceil(x1*r));i++){
+    const x=(i+.5)/r,z=(j+.5)/r;if(x<x0||x>x1||z<z0||z>z1||(test&&!test(x,z)))continue;a[j*w+i]=typeof v==='function'?v(x,z,a[j*w+i]):v;}}
+const rrIn=(x0,z0,x1,z1,r)=>(x,z)=>{const cx=Math.min(Math.max(x,x0+r),x1-r),cz=Math.min(Math.max(z,z0+r),z1-r);return(x-cx)**2+(z-cz)**2<=r*r;};
+const circIn=(cx,cz,r)=>(x,z)=>(x-cx)**2+(z-cz)**2<=r*r;
+
+/* ---------- geometry builders (all tile surfaces share one mesh) ---------- */
+const B=()=>({p:[],n:[],u:[],idx:[]}),TL=B(),DK=B(),GLW=B(),MT=B(),RAY={p:[],n:[],v:[]};
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return l<1e-9?[0,0,0]:[a[0]/l,a[1]/l,a[2]/l];};
+const puv=(v,n)=>Math.abs(n[1])>=Math.max(Math.abs(n[0]),Math.abs(n[2]))?[v[0],v[2]]:Math.abs(n[0])>=Math.abs(n[2])?[v[2],v[1]]:[v[0],v[1]];
+const pv=(b,v,n,uv)=>{b.p.push(v[0],v[1],v[2]);b.n.push(n[0],n[1],n[2]);b.u.push(uv[0],uv[1]);};
+function tri(b,a,c,d,U){const n=norm(cross(sub(c,a),sub(d,a)));if(!n[0]&&!n[1]&&!n[2])return;const i=b.p.length/3;b.idx.push(i,i+1,i+2);pv(b,a,n,U?U[0]:puv(a,n));pv(b,c,n,U?U[1]:puv(c,n));pv(b,d,n,U?U[2]:puv(d,n));}
+const quad=(b,a,c,d,e,U)=>{tri(b,a,c,d,U&&[U[0],U[1],U[2]]);tri(b,a,d,e,U&&[U[0],U[2],U[3]]);};
+function surf(b,nu,nv,f,uvf){const P=[],T=[],w=nu+1;
+  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){P.push(f(i/nu,j/nv));T.push(uvf(i/nu,j/nv));}
+  const N=P.map((_,k)=>{const i=k%w,j=(k/w)|0;return norm(cross(sub(P[j*w+Math.min(nu,i+1)],P[j*w+Math.max(0,i-1)]),sub(P[Math.min(nv,j+1)*w+i],P[Math.max(0,j-1)*w+i])));});
+  for(let k=N.length-1;k>=0;k--)if(!N[k][0]&&!N[k][1]&&!N[k][2])N[k]=N[k+w]||N[k-w]||[0,1,0];
+  const start=b.p.length/3;
+  for(let i=0;i<P.length;i++)pv(b,P[i],N[i],T[i]);
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){
+    const k=start+j*w+i;b.idx.push(k,k+1,k+w+1,k,k+w+1,k+w);
+  }}
+function box(b,x0,y0,z0,x1,y1,z1,bot,open){const c=[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]];
+  if(!open)quad(b,c[4],c[7],c[6],c[5]);if(bot)quad(b,c[0],c[1],c[2],c[3]);
+  quad(b,c[0],c[1],c[5],c[4]);quad(b,c[1],c[2],c[6],c[5]);quad(b,c[2],c[3],c[7],c[6]);quad(b,c[3],c[0],c[4],c[7]);}
+function vaultRib(b,axis,along,center,spring,radius=3,width=.38,thickness=.42,steps=16){
+  const point=(r,t,w)=>axis==='x'?[along+w,spring+r*Math.sin(t),center+r*Math.cos(t)]:[center+r*Math.cos(t),spring+r*Math.sin(t),along+w];
+  for(let i=0;i<steps;i++){const a=i/steps*Math.PI,c=(i+1)/steps*Math.PI;
+    const of0=point(radius,a,-width/2),of1=point(radius,c,-width/2),of2=point(radius,c,width/2),of3=point(radius,a,width/2);
+    const inf0=point(radius-thickness,a,-width/2),inf1=point(radius-thickness,c,-width/2),inf2=point(radius-thickness,c,width/2),inf3=point(radius-thickness,a,width/2);
+    quad(b,of0,of1,inf1,inf0);quad(b,of3,of2,inf2,inf3);
+    quad(b,of0,of3,of2,of1);quad(b,inf0,inf1,inf2,inf3);
+  }
+  for(const t of[0,Math.PI])quad(b,point(radius,t,-width/2),point(radius,t,width/2),point(radius-thickness,t,width/2),point(radius-thickness,t,-width/2));
+}
+function plane(b,x0,z0,x1,z1,y,holes=[],up=true){
+  const xs=[...new Set([x0,x1,...holes.flatMap(h=>[h[0],h[2]]).filter(v=>v>x0&&v<x1)])].sort((a,b)=>a-b);
+  const zs=[...new Set([z0,z1,...holes.flatMap(h=>[h[1],h[3]]).filter(v=>v>z0&&v<z1)])].sort((a,b)=>a-b);
+  for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){const mx=(xs[i]+xs[i+1])/2,mz=(zs[j]+zs[j+1])/2;
+    if(holes.some(h=>mx>h[0]&&mx<h[2]&&mz>h[1]&&mz<h[3]))continue;
+    const a=[xs[i],y,zs[j]],c=[xs[i],y,zs[j+1]],d=[xs[i+1],y,zs[j+1]],e=[xs[i+1],y,zs[j]];up?quad(b,a,c,d,e):quad(b,a,e,d,c);}}
+function holeCeil(b,x0,z0,x1,z1,y,cx,cz,r){const angs=[];for(let k=0;k<64;k++)angs.push(k/64*Math.PI*2);
+  for(const[x,z]of[[x0,z0],[x1,z0],[x1,z1],[x0,z1]])angs.push((Math.atan2(z-cz,x-cx)+Math.PI*2)%(Math.PI*2));angs.sort((a,b)=>a-b);
+  const out=a=>{const c=Math.cos(a),s=Math.sin(a);let t=1e9;if(c>1e-6)t=Math.min(t,(x1-cx)/c);if(c<-1e-6)t=Math.min(t,(x0-cx)/c);if(s>1e-6)t=Math.min(t,(z1-cz)/s);if(s<-1e-6)t=Math.min(t,(z0-cz)/s);return[cx+c*t,y,cz+s*t];};
+  for(let k=0;k<angs.length;k++){const a=angs[k],b2=angs[(k+1)%angs.length];quad(b,[cx+r*Math.cos(a),y,cz+r*Math.sin(a)],out(a),out(b2),[cx+r*Math.cos(b2),y,cz+r*Math.sin(b2)]);}}
+function cyl(b,cx,cz,r,y0,y1,seg=24){surf(b,seg,1,(u,v)=>[cx+r*Math.cos(u*Math.PI*2),y0+(y1-y0)*v,cz+r*Math.sin(u*Math.PI*2)],(u,v)=>[u*Math.PI*2*r,y0+(y1-y0)*v]);}
+function disk(b,cx,cz,r,y,seg=32){for(let k=0;k<seg;k++){const a=k/seg*Math.PI*2,c=(k+1)/seg*Math.PI*2;tri(b,[cx,y,cz],[cx+r*Math.cos(a),y,cz+r*Math.sin(a)],[cx+r*Math.cos(c),y,cz+r*Math.sin(c)]);}}
+function rrPts(x0,z0,x1,z1,r,seg=7){const pts=[],cs=[[x1-r,z1-r,0],[x0+r,z1-r,Math.PI/2],[x0+r,z0+r,Math.PI],[x1-r,z0+r,Math.PI*1.5]];
+  for(const[cx,cz,a0]of cs)for(let k=0;k<=seg;k++){const a=a0+k/seg*Math.PI/2;pts.push([cx+r*Math.cos(a),cz+r*Math.sin(a)]);}return pts;}
+function basin(x0,z0,x1,z1,r,lo,hi,raised){ // sunken pool (lo below hi) or raised platform (top at hi)
+  const pts=rrPts(x0,z0,x1,z1,r),cx=(x0+x1)/2,cz=(z0+z1)/2,cap=raised?hi:lo;
+  for(let k=0;k<pts.length;k++){const p=pts[k],q=pts[(k+1)%pts.length];
+    tri(TL,[cx,cap,cz],[p[0],cap,p[1]],[q[0],cap,q[1]]);quad(TL,[p[0],lo,p[1]],[q[0],lo,q[1]],[q[0],hi,q[1]],[p[0],hi,p[1]]);}
+  if(!raised){const cs=[[x1,z1],[x0,z1],[x0,z0],[x1,z0]],seg=8;
+    for(let c=0;c<4;c++)for(let k=0;k<seg-1;k++){const p=pts[c*seg+k],q=pts[c*seg+k+1];tri(TL,[cs[c][0],hi,cs[c][1]],[p[0],hi,p[1]],[q[0],hi,q[1]]);}}
+  paint(FLOOR,x0,z0,x1,z1,cap,rrIn(x0,z0,x1,z1,r));}
+function stairs(x0,z0,x1,z1,dir,hTop,hBot,n,base,solid=false){const rise=(hTop-hBot)/(n+1),ax=dir[1]==='x',sg=dir[0]==='+'?1:-1;
+  for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,top=hTop-(i+1)*rise;
+    if(ax){const a=sg>0?x0+(x1-x0)*t0:x1-(x1-x0)*t1,c=sg>0?x0+(x1-x0)*t1:x1-(x1-x0)*t0;box(TL,a,base,z0,c,top,z1);}
+    else{const a=sg>0?z0+(z1-z0)*t0:z1-(z1-z0)*t1,c=sg>0?z0+(z1-z0)*t1:z1-(z1-z0)*t0;box(TL,x0,base,a,x1,top,c);}}
+  const stepAt=(x,z)=>{if(x<x0||x>x1||z<z0||z>z1)return null;let t=ax?(x-x0)/(x1-x0):(z-z0)/(z1-z0);if(sg<0)t=1-t;return hTop-(Math.min(n-1,Math.floor(t*n))+1)*rise;};
+  if(solid)paint(FLOOR,x0,z0,x1,z1,stepAt);else OV.push(stepAt);}
+function spiral(cx,cz,r0,r1,a0,sweep,hBot,hTop,n){const rise=(hTop-hBot)/n,da=sweep/n,th=.24;
+  for(let i=0;i<n;i++){const h=hBot+(i+1)*rise,aA=a0+i*da-da*.25,aB=a0+(i+1)*da,P=(a,r,y)=>[cx+r*Math.cos(a),y,cz+r*Math.sin(a)];
+    surf(TL,3,1,(u,v)=>P(aA+(aB-aA)*u,r0+(r1-r0)*v,h),(u,v)=>[P(aA+(aB-aA)*u,r0+(r1-r0)*v,h)[0],P(aA+(aB-aA)*u,r0+(r1-r0)*v,h)[2]]);
+    surf(TL,3,1,(u,v)=>P(aA+(aB-aA)*u,r0+(r1-r0)*v,h-th),(u,v)=>[P(aA+(aB-aA)*u,r0+(r1-r0)*v,h)[0],P(aA+(aB-aA)*u,r0+(r1-r0)*v,h)[2]]);
+    surf(TL,3,1,(u,v)=>P(aA+(aB-aA)*u,r1,h-th+th*v),(u,v)=>[(aA+(aB-aA)*u)*r1,h-th+th*v]);
+    for(const a of[aA,aB])quad(TL,P(a,r0,h-th),P(a,r1,h-th),P(a,r1,h),P(a,r0,h));}
+  OV.push((x,z)=>{const dx=x-cx,dz=z-cz,r=Math.hypot(dx,dz);if(r<r0-.1||r>r1+.1)return null;let a=((Math.atan2(dz,dx)-a0)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);if(a>sweep)return null;return hBot+(Math.min(n-1,Math.floor(a/da))+1)*rise;});}
+/* wall along axis ('x' runs along x at z=c, 'z' runs along z at x=c), with arched or square openings */
+function wall(axis,c,a0,a1,y0,top,t,ops=[]){
+  const W=(u,y,s)=>axis==='x'?[u,y,c+s*t/2]:[c+s*t/2,y,u],topAt=u=>typeof top==='function'?top(u):top;
+  const opTop=(o,u)=>o.rect?o.s:o.s+Math.sqrt(Math.max(0,o.w*o.w-(u-o.m)**2)),inOp=u=>ops.find(o=>u>o.m-o.w&&u<o.m+o.w);
+  let us=[a0,a1];for(const o of ops){us.push(o.m-o.w,o.m+o.w);if(!o.rect)for(let k=1;k<16;k++)us.push(o.m-o.w*Math.cos(Math.PI*k/16));}
+  if(typeof top==='function')for(let u=a0;u<a1;u+=.4)us.push(u);
+  us=[...new Set(us.filter(u=>u>=a0&&u<=a1))].sort((a,b)=>a-b);
+  for(let k=0;k<us.length-1;k++){const ua=us[k],ub=us[k+1],o=inOp((ua+ub)/2),ba=o?opTop(o,ua):y0,bb=o?opTop(o,ub):y0,ta=topAt(ua),tb=topAt(ub);
+    if(ta>ba+1e-3||tb>bb+1e-3)for(const s of[-1,1])quad(TL,W(ua,ba,s),W(ub,bb,s),W(ub,Math.max(bb,tb),s),W(ua,Math.max(ba,ta),s));
+    if(o)quad(TL,W(ua,ba,-1),W(ub,bb,-1),W(ub,bb,1),W(ua,ba,1));}
+  for(const o of ops)for(const u of[o.m-o.w,o.m+o.w])quad(TL,W(u,y0,-1),W(u,y0,1),W(u,opTop(o,u),1),W(u,opTop(o,u),-1));
+  later.push(()=>{const R=(u0,u1,v)=>axis==='x'?paint(SOLID,u0,c-t/2,u1,c+t/2,v):paint(SOLID,c-t/2,u0,c+t/2,u1,v);
+    R(a0,a1,1);for(const o of ops)if(opTop(o,o.m-o.w*.6)>1.9)R(o.m-o.w+.12,o.m+o.w-.12,0);});}
+function room(o){const{x0,z0,x1,z1,f,c,t=.5}=o,wt=o.wt??c;
+  paint(SOLID,x0,z0,x1,z1,0);paint(FLOOR,x0,z0,x1,z1,f);paint(CEIL,x0,z0,x1,z1,o.ceilClamp??c);
+  if(!o.noFloor)plane(TL,x0,z0,x1,z1,f,o.fh||[],true);
+  if(!o.noCeil)plane(TL,x0,z0,x1,z1,c,o.ch||[],false);
+  const w=o.walls||{},y0=o.wy0??f;
+  if(w.n)wall('x',z0,x0-t/2,x1+t/2,y0,wt,t,w.n);if(w.s)wall('x',z1,x0-t/2,x1+t/2,y0,wt,t,w.s);
+  if(w.w)wall('z',x0,z0-t/2,z1+t/2,y0,wt,t,w.w);if(w.e)wall('z',x1,z0-t/2,z1+t/2,y0,wt,t,w.e);
+  if(o.name)AREAS.push([x0,z0,x1,z1,o.name]);if(o.lit!=null)paint(LIT,x0,z0,x1,z1,o.lit);}
+const D=new THREE.Vector3(.35,-1,.45).normalize(); // direction the daylight travels
+function shaft(pts,yt,yb){const t=(yt-yb)/-D.y,n=pts.length;
+  for(let k=0;k<n;k++){const a=pts[k],b=pts[(k+1)%n],A=[a[0],yt,a[1]],Bp=[b[0],yt,b[1]],C=[b[0]+D.x*t,yb,b[1]+D.z*t],E=[a[0]+D.x*t,yb,a[1]+D.z*t];
+    const nn=norm(cross(sub(Bp,A),sub(E,A)));for(const[v,s]of[[A,0],[Bp,0],[C,1],[A,0],[C,1],[E,1]]){RAY.p.push(...v);RAY.n.push(...nn);RAY.v.push(s);}}}
+const rectPts=(x0,z0,x1,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],circPts=(cx,cz,r,n=24)=>Array.from({length:n},(_,k)=>[cx+r*Math.cos(k/n*Math.PI*2),cz+r*Math.sin(k/n*Math.PI*2)]);
+function skylight(x0,z0,x1,z1,y,h,yb){box(TL,x0,y,z0,x1,y+h,z1,0,1);box(GLW,x0,y+h-.02,z0,x1,y+h,z1,1);paint(CEIL,x0,z0,x1,z1,y+h);shaft(rectPts(x0,z0,x1,z1),y,yb);{const cx=(x0+x1)/2,cz=(z0+z1)/2;paint(LIT,cx-12,cz-12,cx+12,cz+12,(x,z,v)=>v+.4*Math.max(0,1-Math.hypot(x-cx,z-cz)/11));}}
+
+/* ===== A: arcade baths ===== */
+const AP=[[1.2,1.5,8.6,30],[1.2,34,8.6,62.5],[17.4,1.5,24.8,36],[17.4,38,24.8,62.5]];
+room({x0:0,z0:0,x1:26,z1:64,f:.2,c:4.8,name:'拱廊浴池',lit:.78,fh:AP,ch:[[11,18,15,20],[11,46,15,48]],
+  walls:{n:[],s:[{m:13,w:1.5,s:2.6,rect:1}],w:[],e:[{m:28,w:2,s:2.8,rect:1},{m:53,w:2,s:2}]}});
+for(const[i,p]of AP.entries())basin(...p,i===3?.3:.9,i===3?-6:-1.2,.2);
+for(const x of[10,16]){const ops=[];for(let z=5;z<64;z+=6)ops.push({m:z,w:1.5,s:2.2});wall('z',x,0,64,.2,4.8,.5,ops);}
+for(const z of[22,44])wall('x',z,10.25,15.75,.2,4.8,.6,[{m:13,w:2.4,s:2}]);
+stairs(6.6,8,8.6,11,'-x',.2,-1.2,5,-1.2);stairs(6.6,48,8.6,51,'-x',.2,-1.2,5,-1.2);stairs(17.4,12,19.4,15,'+x',.2,-1.2,5,-1.2);
+stairs(19.5,38,22.5,50,'+z',.2,-4.4,18,-6);
+box(TL,3,.2,31,6.8,.85,33);paint(FLOOR,3,31,6.8,33,.85);
+skylight(11,18,15,20,4.8,1.2,.2);skylight(11,46,15,48,4.8,1.2,.2);
+for(let z=6;z<64;z+=8)if(Math.abs(z-19)>3&&Math.abs(z-47)>3){disk(GLW,13,z,.28,4.76,20);}
+for(const[x,z]of[[4.5,6],[4.5,20],[4.5,40],[21,8],[21,24],[21,52],[4.5,56]])box(DK,x-.7,4.7,z-.35,x+.7,4.8,z+.35,1);
+paint(LIT,17,38,25,63,.72);
+
+/* passage A to B */
+room({x0:26,z0:26,x1:34,z1:30,f:.15,c:3.2,walls:{n:[],s:[]},lit:.85});
+
+/* ===== B: rotunda with the spiral stair ===== */
+{const x0=34,z0=14,x1=62,z1=42,f=-.25,H=6.5,rc=2.2,t=.5,cx=48,cz=28,hr=3.2,ix0=x0+t/2,iz0=z0+t/2,ix1=x1-t/2,iz1=z1-t/2;
+ room({x0,z0,x1,z1,f,c:H,wt:H-rc,noCeil:true,name:'螺旋楼梯圆厅',lit:1.05,walls:{n:[],s:[{m:55,w:2,s:2}],w:[{m:28,w:2,s:2.8,rect:1}],e:[{m:28,w:2.2,s:.8}]}});
+ holeCeil(TL,ix0+rc,iz0+rc,ix1-rc,iz1-rc,H,cx,cz,hr);
+ const yb=H-rc;
+ surf(TL,1,6,(u,v)=>[ix0+rc-rc*Math.cos(v*Math.PI/2),yb+rc*Math.sin(v*Math.PI/2),iz0+rc+(iz1-iz0-2*rc)*u],(u,v)=>[iz0+rc+(iz1-iz0-2*rc)*u,yb+rc*v*Math.PI/2]);
+ surf(TL,1,6,(u,v)=>[ix1-rc+rc*Math.cos(v*Math.PI/2),yb+rc*Math.sin(v*Math.PI/2),iz0+rc+(iz1-iz0-2*rc)*u],(u,v)=>[iz0+rc+(iz1-iz0-2*rc)*u,yb+rc*v*Math.PI/2]);
+ surf(TL,1,6,(u,v)=>[ix0+rc+(ix1-ix0-2*rc)*u,yb+rc*Math.sin(v*Math.PI/2),iz0+rc-rc*Math.cos(v*Math.PI/2)],(u,v)=>[ix0+rc+(ix1-ix0-2*rc)*u,yb+rc*v*Math.PI/2]);
+ surf(TL,1,6,(u,v)=>[ix0+rc+(ix1-ix0-2*rc)*u,yb+rc*Math.sin(v*Math.PI/2),iz1-rc+rc*Math.cos(v*Math.PI/2)],(u,v)=>[ix0+rc+(ix1-ix0-2*rc)*u,yb+rc*v*Math.PI/2]);
+ for(const[sx,sz]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const ccx=sx<0?ix0+rc:ix1-rc,ccz=sz<0?iz0+rc:iz1-rc;
+   surf(TL,6,6,(u,v)=>{const th=v*Math.PI/2,ph=u*Math.PI/2;return[ccx+sx*rc*Math.cos(th)*Math.cos(ph),yb+rc*Math.sin(th),ccz+sz*rc*Math.cos(th)*Math.sin(ph)];},(u,v)=>[u*rc*1.57,yb+rc*v*1.57]);}
+ cyl(TL,cx,cz,hr,H,H+1.6,48);disk(GLW,cx,cz,hr,H+1.6,48);paint(CEIL,cx-hr,cz-hr,cx+hr,cz+hr,H+1.5,circIn(cx,cz,hr));
+ cyl(TL,cx,cz,1,f,H+1.6,32);later.push(()=>paint(SOLID,cx-1.3,cz-1.3,cx+1.3,cz+1.3,1,circIn(cx,cz,1.25)));
+ spiral(cx,cz,1,2.75,Math.PI*.5,Math.PI*1.8,f,H-.9,30);
+ shaft(circPts(cx,cz,hr),H,f);paint(LIT,cx-7,cz-7,cx+7,cz+7,(x,z,v)=>v+.1);}
+
+/* ===== C: half-flooded barrel tunnel ===== */
+{const x0=62,x1=92,zc=28,r=2.2,yc=.8,f=-.6;
+ paint(SOLID,x0,zc-r+.25,x1,zc+r-.25,0);paint(FLOOR,x0,zc-r,x1,zc+r,f);paint(CEIL,x0,zc-r,x1,zc+r,2.6);
+ plane(TL,x0,zc-r,x1,zc+r,f);for(const s of[-1,1])quad(TL,[x0,f,zc+s*r],[x1,f,zc+s*r],[x1,yc,zc+s*r],[x0,yc,zc+s*r]);
+ surf(TL,1,20,(u,v)=>[x0+(x1-x0)*u,yc+r*Math.sin(v*Math.PI),zc+r*Math.cos(v*Math.PI)],(u,v)=>[x0+(x1-x0)*u,yc+r*v*Math.PI]);
+ paint(LIT,x0,zc-r,x1,zc+r,(x,z)=>.6-.3*Math.sin((x-x0)/(x1-x0)*Math.PI));AREAS.push([x0,zc-r,x1,zc+r,'半淹的隧道']);}
+
+/* ===== D: dark vaulted cistern ===== */
+{const x0=92,z0=13,a=3,nx=6,nz=6,x1=x0+2*a*nx,z1=z0+2*a*nz,f=-1.4,sp=2,hb=[3,2],vmin=.34;
+ const lun=o=>u=>{const m=((u-o)%(2*a)+2*a)%(2*a)-a;return sp+Math.sqrt(Math.max(0,a*a-m*m));};
+ paint(SOLID,x0,z0,x1,z1,0);paint(FLOOR,x0,z0,x1,z1,f);paint(CEIL,x0,z0,x1,z1,4.2);plane(TL,x0,z0,x1,z1,f);
+ wall('z',x0,z0-.25,z1+.25,f,lun(z0),.5,[{m:28,w:2.2,s:.8}]);wall('z',x1,z0-.25,z1+.25,f,lun(z0),.5);
+ wall('x',z0,x0-.25,x1+.25,f,lun(x0),.5);wall('x',z1,x0-.25,x1+.25,f,lun(x0),.5,[{m:113,w:1.5,s:1.6,rect:1}]);
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const cx=x0+a+2*a*i,cz=z0+a+2*a*j,hole=i===hb[0]&&j===hb[1];
+   for(const[ex,ez]of[[1,0],[-1,0],[0,1],[0,-1]]){const px=-ez,pz=ex;
+     surf(TL,10,hole?6:8,(u,v)=>{v=hole?vmin+(1-vmin)*v:v;const w=(u*2-1)*v*a;return[cx+ex*v*a+px*w,sp+Math.sqrt(Math.max(0,a*a-w*w)),cz+ez*v*a+pz*w];},
+       (u,v)=>{v=hole?vmin+(1-vmin)*v:v;const w=(u*2-1)*v*a;return[ex?cx+ex*v*a:cz+ez*v*a,a*Math.asin(Math.max(-1,Math.min(1,w/a)))];});}
+   if(hole){const s=vmin*a,yt=sp+a-.1;box(TL,cx-s,yt-.3,cz-s,cx+s,yt+1,cz+s,0,1);box(GLW,cx-s,yt+.98,cz-s,cx+s,yt+1,cz+s,1);paint(CEIL,cx-s,cz-s,cx+s,cz+s,yt+.9);
+     for(const dx of[-.28,.28])box(MT,cx+dx-.025,-.2,cz-s+.04,cx+dx+.025,yt+.95,cz-s+.09,1);
+     for(let y=.1;y<yt+.9;y+=.32)box(MT,cx-.28,y,cz-s+.05,cx+.28,y+.035,cz-s+.08,1);
+     shaft(rectPts(cx-s,cz-s,cx+s,cz+s),yt,WL);paint(LIT,cx-6,cz-6,cx+6,cz+6,(x,z,v)=>Math.max(v,1-Math.hypot(x-cx,z-cz)*.07));}}
+ // Raised tiled ribs define each groin-vault bay and read as the thick arches in a tiled bathhouse.
+ for(let i=0;i<nx;i++)for(let j=0;j<=nz;j++)vaultRib(TL,'z',z0+2*a*j,x0+a+2*a*i,sp,a+.035,.46,.48,20);
+ for(let i=0;i<=nx;i++)for(let j=0;j<nz;j++)vaultRib(TL,'x',x0+2*a*i,z0+a+2*a*j,sp,a+.035,.46,.48,20);
+ for(let i=1;i<nx;i++)for(let j=1;j<nz;j++){const x=x0+2*a*i,z=z0+2*a*j;
+   box(TL,x-.49,f,z-.49,x+.49,f+.18,z+.49);
+   box(TL,x-.38,f+.16,z-.38,x+.38,sp-0.62,z+.38);
+   const y0=sp-.68,y1=sp+.18,b=.38,c=.66;
+   const lo=[[x-b,y0,z-b],[x+b,y0,z-b],[x+b,y0,z+b],[x-b,y0,z+b]],hi=[[x-c,y1,z-c],[x+c,y1,z-c],[x+c,y1,z+c],[x-c,y1,z+c]];
+   for(let k=0;k<4;k++){const n=(k+1)%4;quad(TL,lo[k],lo[n],hi[n],hi[k]);}
+   quad(TL,hi[0],hi[1],hi[2],hi[3]);
+   later.push(()=>paint(SOLID,x-.46,z-.46,x+.46,z+.46,1));}
+ paint(LIT,x0,z0,x1,z1,(x,z,v)=>v>.5?v:.42);paint(LIT,x0+24,z0,x1,z0+18,(x,z,v)=>Math.min(v,.16));AREAS.push([x0,z0,x1,z1,'拱顶蓄水厅']);}
+
+/* stairs from the cistern up into the column hall */
+room({x0:111.5,z0:49,x1:114.5,z1:56,f:-1.4,c:3,walls:{w:[],e:[]},lit:.45});
+stairs(111.5,49.3,114.5,55.75,'-z',-.3,-1.4,6,-1.4);
+
+/* ===== E: hall of round columns ===== */
+{const x0=66,z0=56,x1=118,z1=90,f=-.3,H=5.5,P1=[76,64,92,76],P2=[98,76,112,86],sl=[[80,60,100,61.4],[84,70,104,71.4],[78,77,98,78.4]];
+ room({x0,z0,x1,z1,f,c:H,name:'圆柱泳池大厅',lit:.78,fh:[P1,P2],ch:sl,walls:{n:[{m:113,w:1.5,s:2.6,rect:1}],w:[{m:74,w:2,s:2.8,rect:1}],s:[],e:[{m:73,w:1.6,s:2.4,rect:1}]}});
+ basin(...P1,1.6,-1.7,f);basin(...P2,1.6,-1.7,f);stairs(76,68,78.5,72,'+x',f,-1.7,4,-1.7);
+ for(const p of[[70,80,74,84],[95,63,99,67],[104,64,108,68],[84,82,87,86]])basin(...p,.5,f,.15,true);
+ for(let x=72;x<=114;x+=6)for(let z=62;z<=86;z+=6){if(rrIn(...P1,1.6)(x,z)&&!(x===84&&z===68)||rrIn(...P2,1.6)(x,z)&&!(x===102&&z===80))continue;
+   const bottom=rrIn(...P1,1.6)(x,z)||rrIn(...P2,1.6)(x,z)?-1.7:f;cyl(TL,x,z,.55,bottom,H,22);later.push(()=>paint(SOLID,x-.7,z-.7,x+.7,z+.7,1,circIn(x,z,.62)));}
+ for(const s of sl)skylight(...s,H,1.1,f);
+ for(let x=69;x<116;x+=3.4)quad(GLW,[x,.5,z1-.27],[x+.22,.5,z1-.27],[x+.22,4.7,z1-.27],[x,4.7,z1-.27]);
+ paint(LIT,x0,z1-5,x1,z1,(x,z,v)=>v+.12);paint(LIT,104,56,118,66,.55);}
+room({x0:118,z0:70,x1:124,z1:76,f:-.3,c:3,walls:{n:[],s:[],e:[]},lit:.05});
+
+/* ===== F: corridor of light slits ===== */
+room({x0:11.5,z0:64,x1:14.5,z1:72,f:-.1,c:7,walls:{w:[],e:[]},lit:.8});
+room({x0:11.5,z0:72,x1:66,z1:76,f:-.1,c:7,name:'光缝长廊',lit:.8,walls:{n:[{m:13,w:1.5,s:7,rect:1}],s:[],w:[]}});
+for(let x=17;x<64;x+=2.3)quad(GLW,[x,.8,72.26],[x+.16,.8,72.26],[x+.16,6.4,72.26],[x,6.4,72.26]);
+paint(LIT,14,72,66,76,(x,z,v)=>v+.08*Math.sin(x*.7));
+AREAS.unshift([26,26,34,30,'']);
+
+/* Deep water annex */
+const BLUE=B();
+for(const z of [51.3,54.7])plane(BLUE,24.9,z,25.75,z+.12,.215);
+for(const x of [53.4,56.6])plane(BLUE,x,40,x+.12,41.8,-.23);
+room({x0:26,z0:47,x1:38,z1:59,f:-5,c:4.5,lit:.44,name:'深水区 · 降阶池',
+  walls:{n:[],s:[]},ch:[[28,49,29,57]]});
+skylight(28,49,29,57,4.5,1,-3);
+// Seal the drop below each landing. The stairs are solid all the way down.
+quad(TL,[26,-5,47],[26,-5,59],[26,.2,59],[26,.2,47]);
+quad(TL,[53,-5,42],[57,-5,42],[57,-.25,42],[53,-.25,42]);
+stairs(26,51,34,55,'+x',.2,-5,20,-5,true);
+for(const z of [50.9,55.1]){
+  for(let i=0;i<5;i++){
+    const x=26.4+i*1.7;
+    cyl(MT,x,z,.045,-5,1.25-(x-26)*.62,10);
+  }
+  quad(MT,[26,1.25,z],[34,-3.71,z],[34,-3.6,z],[26,1.36,z]);
+}
+room({x0:38,z0:51,x1:44,z1:55,f:-5,c:-2.5,lit:.24,name:'深水区 · 潜廊',walls:{n:[],s:[]}});
+for(const [x,lo,hi,h] of [[38,47,59,4.5],[44,46,68,9]]){
+  wall('z',x,lo,hi,-5,h,.5,[{m:53,w:2,s:-2.5,rect:1}]);
+  later.push(()=>{
+    paint(SOLID,x-.25,51.25,x+.25,54.75,0);
+    paint(CEIL,x-.25,51,x+.25,55,-2.5);
+  });
+  for(const z of [51.1,54.9])
+    for(let y=-4.8;y<.7;y+=.6)box(BLUE,x-.29,y,z-.06,x+.29,y+.18,z+.06,true);
+}
+for(let x=35;x<47;x+=2)
+  for(const z of [51.45,54.55])plane(BLUE,x,z,x+.8,z+.13,-4.98);
+
+const well=[47,51,61,65];
+room({x0:44,z0:46,x1:64,z1:68,f:-5,c:9,lit:.32,name:'深水区 · 沉钟井',
+  fh:[well],noCeil:true,walls:{n:[{m:55,w:2,s:2}],s:[],e:[]}});
+basin(...well,4,-12,-5);
+holeCeil(TL,44,46,64,68,9,54,58,3);
+cyl(TL,54,58,3,9,11,48);
+disk(GLW,54,58,3,11,48);
+shaft(circPts(54,58,3),9,-6);
+paint(LIT,44,46,64,68,(x,z)=>.24+.67*Math.max(0,1-Math.hypot(x-54,z-58)/10));
+for(let i=0;i<8;i++){
+  const a=(i+.5)*Math.PI/4,x=54+5.6*Math.cos(a),z=58+5.6*Math.sin(a);
+  cyl(TL,x,z,.48,-12,9,24);
+  for(const y of [-11.9,-8,-4,0,8.6])cyl(y===0?BLUE:DK,x,z,.5,y,y+.18,24);
+  later.push(()=>paint(SOLID,x-1,z-1,x+1,z+1,1,circIn(x,z,.5)));
+}
+for(const r of [1.4,2,3.8])surf(BLUE,48,1,(u,v)=>[
+  54+(r+.09*v)*Math.cos(u*2*Math.PI),-11.97,58+(r+.09*v)*Math.sin(u*2*Math.PI)],(u,v)=>[u,v]);
+disk(DK,54,58,1.38,-11.98,48);
+for(let i=-6;i<=6;i++){
+  const d=Math.sqrt(1.38**2-(i*.2)**2);
+  box(MT,54+i*.2-.025,-11.97,58-d,54+i*.2+.025,-11.91,58+d);
+}
+room({x0:53,z0:42,x1:57,z1:46,f:-5,c:4,lit:.7,name:'深水区 · 回流阶梯',walls:{w:[],e:[]}});
+stairs(53,42,57,46,'+z',-.25,-5,14,-5,true);
+for(const x of [53.35,56.65])box(BLUE,x-.05,-4.99,46.35,x+.05,1.6,46.46,true);
+for(const f of later)f();
+// Keep the stair landing and its doorway to the column hall open to player collision.
+paint(SOLID,111.0,55.55,115.0,56.45,0);
+
+/* ---------- floor queries ---------- */
+const solidAt=(x,z)=>{const k=gi(x,z);return k<0||SOLID[k]===1;};
+function pickFloor(x,z,lim){const k=gi(x,z);if(k<0)return null;let best=FLOOR[k]<=lim?FLOOR[k]:null;
+  for(const f of OV){const h=f(x,z);if(h!=null&&h<=lim&&(best==null||h>best))best=h;}return best;}
+const waterFloor=(x,z)=>{const k=gi(x,z);let h=FLOOR[k];for(const f of OV){const v=f(x,z);if(v!=null&&v<WL&&v>h)h=v;}return h;};
+
+/* ---------- renderer ---------- */
+const canvas=$('c');let R;
+try{R=new THREE.WebGLRenderer({canvas,antialias:devicePixelRatio<2,powerPreference:'high-performance'});}
+catch(e){$('go').textContent='无法显示';$('msg').hidden=false;$('msg').textContent='这个浏览器没能开启 WebGL，场景显示不出来。';throw e;}
+const mobile=matchMedia('(hover:none)').matches;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
+const S=new THREE.Scene(),FOG=new THREE.Color(.62,.58,.5),FOGU=new THREE.Color(.07,.36,.4),FD=.012;
+S.fog=new THREE.FogExp2(FOG.clone(),FD);S.background=FOG.clone();
+const cam=new THREE.PerspectiveCamera(72,1,.05,260);cam.rotation.order='YXZ';
+
+/* light map: R = brightness, G = water nearby */
+const lt=new Uint8Array(MX*MZ*4);
+for(let j=0;j<MZ;j++)for(let i=0;i<MX;i++){const o=(j*MX+i)*4,k=gi(i+.5,j+.5);lt[o]=Math.round(Math.max(0,Math.min(1,LIT[j*MX+i]/1.3))*255);
+  let wet=0;for(const[dx,dz]of[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]]){const kk=gi(i+.5+dx,j+.5+dz);if(kk>=0&&!SOLID[kk]&&FLOOR[kk]<WL-.05)wet=1;}lt[o+1]=wet*255;lt[o+2]=0;lt[o+3]=255;}
+const ltex=new THREE.DataTexture(lt,MX,MZ,THREE.RGBAFormat);ltex.magFilter=ltex.minFilter=THREE.LinearFilter;ltex.needsUpdate=true;
+const U={uTime:{value:0},uLight:{value:ltex}};
+const GL=`uniform float uTime;uniform sampler2D uLight;
+vec4 litS(vec3 p){return texture2D(uLight,p.xz/vec2(${MX}.0,${MZ}.0));}
+float lightAt(vec3 p){return litS(p).r*1.3;}
+float caus(vec2 p,float t){vec2 q=p*1.3;float c=0.0;
+ for(int i=0;i<3;i++){float f=float(i);q+=vec2(sin(q.y*1.6+t*.8+f),cos(q.x*1.4-t*.65+f*1.3))*.55;c+=1.0/(1.0+16.0*abs(sin(q.x*1.3)*sin(q.y*1.3)));}
+ return pow(c/3.0,1.7);}
+`;
+
+/* tile textures, drawn in code: small square tiles, dark grout */
+function tileMaps(){
+  const s=512,n=8,ts=s/n,gr=5,c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');
+  g.fillStyle='#8a918c';g.fillRect(0,0,s,s);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=236+((i*7+j*13)%6);
+    const gd=g.createLinearGradient(i*ts,j*ts,(i+1)*ts,(j+1)*ts);gd.addColorStop(0,`rgb(${v+7},${v+6},${v+1})`);gd.addColorStop(1,`rgb(${v-5},${v-5},${v-9})`);
+    g.fillStyle=gd;g.fillRect(i*ts+gr/2,j*ts+gr/2,ts-gr,ts-gr);}
+  const m=256,mt=m/n,b=document.createElement('canvas');b.width=b.height=m;const bg=b.getContext('2d'),img=bg.createImageData(m,m);
+  const h=(x,y)=>{x=(x+m)%m;y=(y+m)%m;const dx=Math.min(x%mt,mt-x%mt),dy=Math.min(y%mt,mt-y%mt),d=Math.min(dx,dy)-1.2;return Math.max(0,Math.min(1,d/2.5));};
+  for(let y=0;y<m;y++)for(let x=0;x<m;x++){const nx=(h(x-1,y)-h(x+1,y))*1.5,ny=(h(x,y+1)-h(x,y-1))*1.5,l=Math.hypot(nx,ny,1),k=(y*m+x)*4;
+    img.data[k]=(nx/l*.5+.5)*255;img.data[k+1]=(ny/l*.5+.5)*255;img.data[k+2]=(1/l*.5+.5)*255;img.data[k+3]=255;}
+  bg.putImageData(img,0,0);
+  const an=R.capabilities.getMaxAnisotropy(),mk=(cv,srgb)=>{const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,an);if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t;};
+  return[mk(c,1),mk(b,0)];}
+const[tmap,tnor]=tileMaps();
+function inject(mat,water){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+  sh.vertexShader='varying vec3 vW;varying vec3 vWN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.0)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);');
+  let fs=GL+'varying vec3 vW;varying vec3 vWN;\n'+sh.fragmentShader;
+  if(water)fs=fs.replace('#include <map_fragment>',`float sub=${WL.toFixed(2)}-vW.y;
+  #ifdef USE_MAP
+   vec2 muv=vMapUv;
+   if(sub>0.0)muv+=vec2(sin(vW.z*3.1+uTime*1.3+sin(vW.x*2.0)),cos(vW.x*2.7-uTime*1.1+sin(vW.z*1.7)))*.011*min(sub*3.0,1.0);
+   diffuseColor*=texture2D(map,muv);
+  #endif`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  if(sub>0.0){float k=clamp(sub*4.0,0.0,1.0);
+    diffuseColor.rgb*=mix(vec3(1.0),vec3(.72,.91,.88),k)*mix(1.0,.48,clamp(sub/10.0,0.0,1.0));
+    totalEmissiveRadiance+=vec3(.55,1.0,.88)*caus(vW.xz,uTime)*.34*k*exp(-sub*.25)*litS(vW).r;}
+   else{vec4 ls=litS(vW);float wk=ls.g*(1.0-smoothstep(0.0,1.3,-sub))*(1.0-abs(vWN.y));
+    totalEmissiveRadiance+=vec3(.6,1.0,.9)*caus(vW.xz*.8+vW.yy*1.7,uTime*.8)*.14*wk*ls.r;}`);
+  sh.fragmentShader=fs.replace('#include <fog_fragment>','#include <fog_fragment>\ngl_FragColor.rgb*=lightAt(vW);');};}
+const tileM=new THREE.MeshStandardMaterial({map:tmap,normalMap:tnor,normalScale:new THREE.Vector2(.8,.8),roughness:.17,metalness:0,envMapIntensity:.55,side:THREE.DoubleSide});inject(tileM,true);
+const darkM=new THREE.MeshStandardMaterial({color:0x353d3c,roughness:.7,side:THREE.DoubleSide});inject(darkM,false);
+const metalM=new THREE.MeshStandardMaterial({color:0x9aa3a2,roughness:.35,metalness:.85,side:THREE.DoubleSide});inject(metalM,false);
+const glowM=new THREE.MeshBasicMaterial({color:new THREE.Color(3,2.75,2.3),side:THREE.DoubleSide});
+function mesh(b,mat,shadow){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));
+  g.setIndex(b.idx);b.p.length=b.n.length=b.u.length=b.idx.length=0;
+  const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=shadow;S.add(m);return m;}
+mesh(TL,tileM,true);mesh(DK,darkM,true);mesh(MT,metalM,true);mesh(GLW,glowM,false);
+mesh(BLUE,new THREE.MeshBasicMaterial({color:0x75ecff,side:THREE.DoubleSide,toneMapped:false}),false);
+function plaque(x,z,yaw,label){
+  const c=document.createElement('canvas');c.width=768;c.height=192;
+  const g=c.getContext('2d');
+  g.fillStyle='#0c3949';g.fillRect(0,0,768,192);
+  g.strokeStyle='#84e6ef';g.lineWidth=5;g.strokeRect(9,9,750,174);
+  g.fillStyle='#ddfbff';g.textAlign='center';g.font='bold 76px sans-serif';g.fillText(label,384,104);
+  g.font='32px monospace';g.fillText('LEVEL 37   /   DEEP WATER    12 M',384,157);
+  const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.8),new THREE.MeshBasicMaterial({map,toneMapped:false}));
+  sign.position.set(x,1.55,z);sign.rotation.y=yaw;S.add(sign);
+}
+plaque(25.73,49,-Math.PI/2,'深水区  →');
+plaque(51,41.73,Math.PI,'←  深水区');
+plaque(37.73,53,-Math.PI/2,'↓  下潜  3 m');
+plaque(44.27,53,Math.PI/2,'↓  下潜  3 m');
+
+// The parent owns the save. Wait for it before showing an uncollected page.
+const paper=document.createElement('canvas');
+paper.width=192;paper.height=256;
+const ink=paper.getContext('2d');
+ink.fillStyle='#f4ead1';ink.fillRect(0,0,192,256);
+ink.fillStyle='#344748';ink.font='bold 54px monospace';ink.fillText('03',20,68);
+ink.font='18px monospace';ink.fillText('NULL / 37',21,98);
+for(let i=0;i<7;i++)ink.fillRect(22,125+i*14,i%3===2?91:145,2);
+const paperMap=new THREE.CanvasTexture(paper);paperMap.colorSpace=THREE.SRGBColorSpace;
+const page=new THREE.Mesh(new THREE.PlaneGeometry(.48,.64),new THREE.MeshBasicMaterial({
+  map:paperMap,side:THREE.DoubleSide,toneMapped:false
+}));
+page.position.set(25.38,1.13,53);page.rotation.y=-Math.PI/2;
+page.visible=false;S.add(page);
+
+/* daylight shafts */
+{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(RAY.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(RAY.n,3));g.setAttribute('sv',new THREE.Float32BufferAttribute(RAY.v,1));
+ const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false,uniforms:{uI:{value:.075}},
+  vertexShader:`attribute float sv;varying float vV;varying vec3 vN;varying vec3 vP;void main(){vV=sv;vN=normal;vec4 w=modelMatrix*vec4(position,1.0);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform float uI;varying float vV;varying vec3 vN;varying vec3 vP;void main(){vec3 V=normalize(cameraPosition-vP);float e=pow(abs(dot(normalize(vN),V)),1.6);float a=e*pow(1.0-vV,1.4)*uI;if(cameraPosition.y<${WL.toFixed(2)})a*=.3;gl_FragColor=vec4(vec3(1.0,.88,.66)*a,1.0);}`}));
+ m.frustumCulled=false;m.renderOrder=3;S.add(m);}
+
+/* water: one sheet on a 0.5 m grid wherever the floor sits below the surface */
+const wp=[],wd=[],indices=[],cell=.5,cw=MX/cell,ch=MZ/cell,wet=new Float32Array(cw*ch).fill(-1);
+for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const x=(i+.5)*cell,z=(j+.5)*cell;if(solidAt(x,z)||CEIL[gi(x,z)]<WL)continue;const h=waterFloor(x,z);if(h<WL-.01)wet[j*cw+i]=WL-h;}
+const vdep=(i,j)=>{let s=0,n=0;for(const[a,b]of[[i-1,j-1],[i,j-1],[i-1,j],[i,j]])if(a>=0&&b>=0&&a<cw&&b<ch&&wet[b*cw+a]>=0){s+=wet[b*cw+a];n++;}return n?s/n:0;};
+// Adjacent cells share depth samples and a single vertex per corner.
+const corners=new Int32Array((cw+1)*(ch+1)).fill(-1);
+function corner(i,j){
+  const k=j*(cw+1)+i;
+  if(corners[k]<0){
+    corners[k]=wd.length;
+    wp.push(i*cell,WL,j*cell);wd.push(vdep(i,j));
+  }
+  return corners[k];
+}
+for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){
+  if(wet[j*cw+i]<0)continue;
+  const a=corner(i,j),b=corner(i+1,j),c=corner(i+1,j+1),d=corner(i,j+1);
+  indices.push(a,c,b,a,d,c);
+}
+const wg=new THREE.BufferGeometry();wg.setIndex(indices);wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));wg.setAttribute('depth',new THREE.Float32BufferAttribute(wd,1));
+wp.length=wd.length=indices.length=0;
+const reflRT=new THREE.WebGLRenderTarget(2,2),texM=new THREE.Matrix4();
+const WU={...U,uEnv:{value:null},uRefl:{value:reflRT.texture},uUseR:{value:0},uTexM:{value:texM},uFogC:{value:FOG.clone()},uFogD:{value:FD},uPl:{value:new THREE.Vector3()},uRip:{value:0},uSun:{value:D.clone().negate()}};
+const wmat=new THREE.ShaderMaterial({uniforms:WU,transparent:true,depthWrite:false,side:THREE.DoubleSide,
+ vertexShader:`attribute float depth;uniform mat4 uTexM;varying float vD;varying vec3 vW;varying vec4 vR;void main(){vD=depth;vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;vR=uTexM*w;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:GL+`uniform samplerCube uEnv;uniform sampler2D uRefl;uniform float uUseR;uniform vec3 uFogC;uniform float uFogD;uniform vec3 uPl;uniform float uRip;uniform vec3 uSun;varying float vD;varying vec3 vW;varying vec4 vR;
+ vec2 wv(vec2 p,vec2 d,float k,float a,float w){return d*(a*k*cos(dot(d,p)*k+uTime*w));}
+ void main(){
+  vec2 p=vW.xz,g=vec2(0.0);
+  g+=wv(p,normalize(vec2(1.0,.35)),2.1,.011,1.3);g+=wv(p,normalize(vec2(-.6,1.0)),3.3,.008,1.9);
+  g+=wv(p,normalize(vec2(.2,-1.0)),5.7,.004,2.6);g+=wv(p,normalize(vec2(-1.0,-.4)),9.1,.0025,3.4);g+=wv(p,normalize(vec2(.7,.7)),14.0,.0012,4.1);
+  vec2 dp=p-uPl.xz;float r=length(dp)+.001;g+=(dp/r)*uRip*exp(-r*.7)*.3*cos(r*6.0-uTime*6.0);
+  vec3 n=normalize(vec3(-g.x,1.0,-g.y)),V=normalize(cameraPosition-vW);
+  bool below=cameraPosition.y<vW.y;if(below)n=-n;
+  float fr=.02+.98*pow(1.0-max(dot(n,V),0.0),5.0);
+  vec3 env=textureCube(uEnv,reflect(-V,n)).rgb;
+  if(uUseR>.5&&!below&&vR.w>0.0){
+    vec2 reflectionUv=vR.xy/vR.w+n.xz*.012;
+    vec2 edge=min(reflectionUv,1.0-reflectionUv);
+    float weight=smoothstep(0.0,.035,min(edge.x,edge.y));
+    if(weight>0.0)env=mix(env,texture2D(uRefl,reflectionUv).rgb,weight);
+  }
+  float dd=smoothstep(0.0,2.8,vD);
+  vec3 col=mix(vec3(.72,.91,.88),vec3(.19,.53,.52),dd);float a=mix(.09,.44,dd);
+  float sp=pow(max(dot(n,normalize(uSun+V)),0.0),220.0)*1.3*litS(vW).r;
+  if(below){col=mix(vec3(.45,.84,.82),env*vec3(.55,.9,.88),fr);a=.88;}
+  else{col=mix(col,env,min(1.0,fr*.8))+sp;a=clamp(a+fr*.8+sp,0.0,1.0);}
+  float fd=length(cameraPosition-vW);col=mix(col,uFogC,1.0-exp(-uFogD*uFogD*fd*fd));
+  gl_FragColor=vec4(col*lightAt(vW),a);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }`});
+const wmesh=new THREE.Mesh(wg,wmat);wmesh.renderOrder=2;wmat.forceSinglePass=true;S.add(wmesh);
+
+/* lights, sun with baked shadows, reflection probe */
+const hemi=new THREE.HemisphereLight(0xffeedd,0x8fbcb4,.95);S.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe0b4,3.4),ctr=new THREE.Vector3(65,0,46);
+sun.position.copy(ctr).addScaledVector(D,-150);sun.target.position.copy(ctr);S.add(sun,sun.target);
+Object.assign(sun.shadow.camera,{left:-95,right:95,top:95,bottom:-95,near:1,far:320});sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.castShadow=true;
+const crt=new THREE.WebGLCubeRenderTarget(128),ccam=new THREE.CubeCamera(.1,200,crt);ccam.position.set(13,2,30);S.add(ccam);
+
+let HQ=!mobile;
+const REFLECTION_INTERVAL=1000/30;
+let nextReflectionAt=-Infinity;
+function setQ(q){HQ=q;R.setPixelRatio(Math.min(devicePixelRatio,q?(mobile?1.5:2):1));R.shadowMap.enabled=q;R.shadowMap.needsUpdate=true;
+  sun.intensity=q?3.4:0;hemi.intensity=q?.95:1.45;WU.uUseR.value=q?1:0;for(const m of[tileM,darkM,metalM])m.needsUpdate=true;
+  $('bq').textContent='画质：'+(q?'精致':'流畅');resize();}
+function capture(){wmesh.visible=false;ccam.update(R,S);wmesh.visible=true;crt.texture.needsPMREMUpdate=true;S.environment=crt.texture;WU.uEnv.value=crt.texture;}
+
+/* reflection camera */
+const mcam=new THREE.PerspectiveCamera(),clip=[new THREE.Plane(new THREE.Vector3(0,1,0),-WL)],tv=new THREE.Vector3(),tu=new THREE.Vector3();
+function renderRefl(){mcam.copy(cam);mcam.position.set(cam.position.x,2*WL-cam.position.y,cam.position.z);
+  tv.set(0,0,-1).applyQuaternion(cam.quaternion);tv.y*=-1;tu.set(0,1,0).applyQuaternion(cam.quaternion);tu.y*=-1;
+  mcam.up.copy(tu);mcam.lookAt(tv.add(mcam.position));mcam.updateMatrixWorld();mcam.projectionMatrix.copy(cam.projectionMatrix);
+  texM.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mcam.projectionMatrix).multiply(mcam.matrixWorldInverse);
+  wmesh.visible=false;R.setRenderTarget(reflRT);R.clippingPlanes=clip;R.render(S,mcam);R.clippingPlanes=[];R.setRenderTarget(null);wmesh.visible=true;}
+
+/* ---------- player ---------- */
+const P={x:13,z:3.2,yaw:Math.PI,pitch:-.04,eye:1.8,fh:.2,phase:0,rip:0};
+const checkpoint={x:25.16,z:53,yaw:-Math.PI/2,pitch:0,eye:1.8,fh:.2};
+let checkpointReached=false,atCheckpoint=false;
+const keys=new Set();let diving=false,mv={f:0,s:0,run:false},jumpQ=false,jumpHeight=0,jumpVelocity=0;
+const ladder={x:113,z:27.05,r:1.75};let ladderPrompt=false,exitStarted=false;
+const exitButton=$('exit');
+const memoryButton=$('memory');
+if(!mobile)memoryButton.textContent='E · '+memoryButton.textContent;
+function nearPage(){
+  return started&&!exitStarted&&page.visible&&Math.hypot(P.x-page.position.x,P.z-page.position.z,P.eye-page.position.y)<2.35;
+}
+function sendMemory(type){
+  if(parent!==window)parent.postMessage({source:'null-archive-level37',type},location.origin);
+}
+function takePage(){
+  if(nearPage())sendMemory('memory-pickup');
+}
+memoryButton.addEventListener('click',takePage);
+addEventListener('message',event=>{
+  if(event.source!==parent||event.origin!==location.origin||event.data?.source!=='null-archive')return;
+  if(event.data.type!=='memory-state'||typeof event.data.collected!=='boolean')return;
+  page.visible=!event.data.collected;
+  memoryButton.hidden=!nearPage();
+  if(event.data.checkpoint==='deep-water-entrance'&&!started){
+    Object.assign(P,checkpoint);
+    checkpointReached=true;
+    $('go').textContent='从深水区入口继续';
+  }
+  if(typeof event.data.checkpointSaved==='boolean'){
+    checkpointReached=event.data.checkpointSaved;
+    say(checkpointReached?'检查点已保存 · 深水区入口':'暂未写入检查点 · 可离开池沿后再试');
+  }
+});
+sendMemory('memory-ready');
+function nearLadder(){return Math.hypot(P.x-ladder.x,P.z-ladder.z)<ladder.r;}
+const climbCamera={fromYaw:0,fromPitch:0,startX:0,startZ:0,startEye:0,targetYaw:0,startedAt:0,messageSent:false};
+function leaveByLadder(){if(!started||exitStarted||!nearLadder())return;exitStarted=true;jumpQ=false;jumpHeight=0;jumpVelocity=0;exitButton.disabled=true;exitButton.hidden=true;keys.clear();mv={f:0,s:0,run:false};
+  climbCamera.fromYaw=P.yaw;climbCamera.fromPitch=P.pitch;climbCamera.startX=P.x;climbCamera.startZ=P.z;climbCamera.startEye=P.eye;
+  climbCamera.targetYaw=Math.atan2(-(ladder.x-P.x),-(ladder.z-P.z));climbCamera.startedAt=clock.now();climbCamera.messageSent=false;diving=false;say('你抓住梯子，向上攀爬…');}
+function blocked(x,z,lim){const r=.28;for(const[ox,oz]of[[0,0],[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[r*.7,-r*.7],[-r*.7,r*.7],[-r*.7,-r*.7]])if(solidAt(x+ox,z+oz))return true;
+  const k=gi(x,z);
+  if(CEIL[k]<WL && P.eye>CEIL[k]-.18)return true;
+  return pickFloor(x,z,lim)==null;}
+addEventListener('keydown',e=>{if(e.code==='KeyE'){if(nearPage())takePage();else leaveByLadder();return;}if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter'))return;keys.add(e.code);if(e.code==='Space'&&!e.repeat&&started&&P.eye>=WL+.28&&!diving)jumpQ=true;if(/^(Arrow|Space)/.test(e.code))e.preventDefault();});
+addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();diving=false;});
+const look=(dx,dy,k)=>{P.yaw-=dx*k;P.pitch=Math.max(-1.45,Math.min(1.45,P.pitch-dy*k));};
+const ptr=new Map(),stick=$('stick'),knob=$('knob');
+canvas.addEventListener('pointerdown',e=>{canvas.focus();const touch=e.pointerType!=='mouse',side=touch&&e.clientX<innerWidth*.45?'move':'look';
+  if(side==='move'&&[...ptr.values()].some(p=>p.side==='move'))return;
+  ptr.set(e.pointerId,{side,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,touch});
+  if(side==='move'){stick.style.display='block';stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';knob.style.transform='';}
+  canvas.setPointerCapture?.(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(document.pointerLockElement===canvas){look(e.movementX,e.movementY,.0024);return;}
+  const p=ptr.get(e.pointerId);if(!p)return;
+  if(p.side==='look')look(e.clientX-p.x,e.clientY-p.y,p.touch?.0052:.0034);
+  else{let dx=e.clientX-p.x0,dy=e.clientY-p.y0;const m=Math.hypot(dx,dy),lim=60;if(m>lim){dx*=lim/m;dy*=lim/m;}
+    knob.style.transform=`translate(${dx}px,${dy}px)`;mv.f=-dy/lim;mv.s=dx/lim;mv.run=m>lim*1.4;}
+  p.x=e.clientX;p.y=e.clientY;});
+const up=e=>{const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);if(p.side==='move'){stick.style.display='none';mv={f:0,s:0,run:false};}};
+canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+canvas.addEventListener('dblclick',()=>{try{canvas.requestPointerLock?.()?.catch?.(()=>{});}catch(e){}});
+const dv=$('dive'),setDive=v=>{diving=v;dv.classList.toggle('on',v);};
+$('jump-btn').addEventListener('pointerdown',e=>{e.preventDefault();if(started&&P.eye>=WL+.28&&!diving)jumpQ=true;});
+exitButton.addEventListener('click',leaveByLadder);
+dv.addEventListener('pointerdown',e=>{e.preventDefault();setDive(true);dv.setPointerCapture?.(e.pointerId);});
+for(const ev of['pointerup','pointercancel','lostpointercapture'])dv.addEventListener(ev,()=>setDive(false));
+dv.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- sound: water hum, drips, and sound that cuts out ---------- */
+let AC=null,master,lp,gate,sndOn=false,nextDrip=0,nextCut=0;
+function initAudio(){AC=new(window.AudioContext||window.webkitAudioContext)();
+  master=AC.createGain();master.gain.value=0;lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=800;gate=AC.createGain();
+  lp.connect(gate);gate.connect(master);master.connect(AC.destination);
+  const len=AC.sampleRate*4,b=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3;}}
+  const src=AC.createBufferSource();src.buffer=b;src.loop=true;const amb=AC.createGain();amb.gain.value=.55;src.connect(amb);amb.connect(lp);src.start();
+  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.07;lg.gain.value=.2;lfo.connect(lg);lg.connect(amb.gain);lfo.start();}
+function drip(t){const o=AC.createOscillator(),g=AC.createGain(),pn=AC.createStereoPanner?AC.createStereoPanner():null,f=1100+Math.random()*1000;
+  o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.4,t+.12);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.35);
+  o.connect(g);if(pn){pn.pan.value=Math.random()*1.6-.8;g.connect(pn);pn.connect(lp);}else g.connect(lp);o.start(t);o.stop(t+.4);}
+function soundTick(uw){if(!AC||!sndOn)return;const t=AC.currentTime;
+  if(t>nextDrip){drip(t+.02);nextDrip=t+1.5+Math.random()*5;}
+  if(t>nextCut){const d=.5+Math.random()*1.2;gate.gain.setValueAtTime(0,t+.01);gate.gain.setValueAtTime(1,t+d);nextCut=t+14+Math.random()*24;}
+  lp.frequency.setTargetAtTime(uw?260:820,t,.08);}
+$('bsnd').addEventListener('click',async()=>{try{if(!AC)initAudio();await AC.resume();sndOn=!sndOn;nextCut=AC.currentTime+10;
+  master.gain.setTargetAtTime(sndOn?.6:0,AC.currentTime,.3);$('bsnd').setAttribute('aria-pressed',sndOn);}catch(e){$('bsnd').textContent='无声音';}});
+
+/* ---------- minimap ---------- */
+const mc=$('mc'),mx=mc.getContext('2d'),base=document.createElement('canvas');base.width=260;base.height=184;
+{const b=base.getContext('2d'),im=b.createImageData(260,184);
+  for(let j=0;j<184;j++)for(let i=0;i<260;i++){const x=(i+.5)/2,z=(j+.5)/2,o=(j*260+i)*4;let c;
+    if(solidAt(x,z))c=[40,54,53];else{const h=waterFloor(x,z);c=h>=WL?[243,241,234]:h>-.7?[167,216,211]:h>-2?[95,183,181]:[37,118,121];}
+    const l=LIT[Math.floor(z)*MX+Math.floor(x)];if(!solidAt(x,z)&&l<.3)c=c.map(v=>v*.55);im.data.set([...c,255],o);}
+  b.putImageData(im,0,0);}
+function drawMap(){mx.drawImage(base,0,0);
+  mx.fillStyle='#8bfaff';mx.font='bold 11px sans-serif';mx.fillText('深水区',66,127);
+  for(const [x,z] of [[26,53],[55,42]])mx.fillRect(x*2-2,z*2-2,5,5);
+  mx.fillStyle='#f4bd52';mx.beginPath();mx.arc(226,54,3.5,0,Math.PI*2);mx.fill();mx.strokeStyle='rgba(244,189,82,.7)';mx.lineWidth=1;mx.beginPath();mx.arc(226,54,6.5,0,Math.PI*2);mx.stroke();mx.save();mx.translate(P.x*2,P.z*2);mx.rotate(-P.yaw);
+  mx.fillStyle='#e0532f';mx.beginPath();mx.moveTo(0,-8);mx.lineTo(5,5);mx.lineTo(-5,5);mx.closePath();mx.fill();mx.restore();}
+let mapOn=false;$('bmap').addEventListener('click',()=>{mapOn=!mapOn;$('map').style.display=mapOn?'block':'none';$('bmap').setAttribute('aria-pressed',mapOn);});
+
+/* ---------- ui ---------- */
+const intro=$('intro'),go=$('go'),toast=$('toast');go.disabled=false;go.textContent='进入';
+let started=false,checked=false;
+const fpsSample=createFrameRateSample();
+document.addEventListener('visibilitychange',()=>fpsSample.reset());
+go.addEventListener('click',()=>{intro.style.display='none';canvas.focus();started=true;});
+$('bhelp').addEventListener('click',()=>{fpsSample.reset();intro.style.display='grid';go.textContent='继续';go.focus();});
+$('bq').addEventListener('click',()=>{setQ(!HQ);checked=true;});
+const say=(t)=>{toast.textContent=t;toast.style.display='block';clearTimeout(say.k);say.k=setTimeout(()=>toast.style.display='none',2600);};
+let atDiveGate=false;
+let areaName='',areaEl=$('area');
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?88:72;cam.updateProjectionMatrix();
+  nextReflectionAt=-Infinity;
+  const pr=R.getPixelRatio();reflRT.setSize(Math.max(2,Math.round(w*pr/2)),Math.max(2,Math.round(h*pr/2)));}
+addEventListener('resize',resize);
+setQ(HQ);capture();
+
+/* ---------- loop ---------- */
+const deepFog=new THREE.Color(.003,.038,.085),title=$('name').querySelector('b');
+const updateJellies=createJellies(S);
+const clock=createEmbeddedSession(()=>{keys.clear();ptr.clear();mv={f:0,s:0,run:false};stick.style.display='none';jumpQ=false;setDive(false);fpsSample.reset();nextReflectionAt=-Infinity;},()=>AC),uwEl=$('uw');let wasUW=null;
+const posture = createPosture({active:() => started && !exitStarted && !clock.paused, canCrouch:() => P.fh+1.6>=WL+.3});
+function frame(timestamp){
+  if(clock.paused)return;
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;U.uTime.value=t;
+  if(exitStarted){const progress=Math.min(1,(clock.now()-climbCamera.startedAt)/3800),climb=Math.min(1,progress/.86),smooth=climb*climb*(3-2*climb),step=Math.sin(progress*23),yawDelta=Math.atan2(Math.sin(climbCamera.targetYaw-climbCamera.fromYaw),Math.cos(climbCamera.targetYaw-climbCamera.fromYaw));
+    cam.position.set(THREE.MathUtils.lerp(climbCamera.startX,ladder.x,smooth)+step*.025,THREE.MathUtils.lerp(climbCamera.startEye,5.72,smooth)+Math.abs(step)*.035,THREE.MathUtils.lerp(climbCamera.startZ,ladder.z+.5,smooth));
+    cam.rotation.set(THREE.MathUtils.lerp(climbCamera.fromPitch,1.24,smooth)+Math.sin(progress*23)*.018,climbCamera.fromYaw+yawDelta*smooth,Math.sin(progress*23)*.012,'YXZ');cam.updateMatrixWorld();
+    $('climbFade').style.opacity=String(Math.min(1,Math.max(0,(progress-.72)/.28)));
+    R.render(S,cam);
+    if(progress>=1&&!climbCamera.messageSent){climbCamera.messageSent=true;parent.postMessage({source:'null-archive-level37',type:'next-level',level:'fun'},location.origin);}
+    return;}
+  let f=mv.f,s=mv.s;const run=mv.run||keys.has('ShiftLeft')||keys.has('ShiftRight');
+  if(keys.has('KeyW')||keys.has('ArrowUp'))f+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))f-=1;
+  if(keys.has('KeyD')||keys.has('ArrowRight'))s+=1;if(keys.has('KeyA')||keys.has('ArrowLeft'))s-=1;
+  const dive=diving||keys.has('KeyC')||keys.has('ControlLeft'),m=Math.hypot(f,s);if(m>1){f/=m;s/=m;}
+  const surf=WL+.3,swim=P.fh+1.6<surf,under=P.eye<WL,lim=swim?Math.min(WL+.7,P.eye+.1):P.fh+.5;
+  const spd=(swim?(under?1.5:1.9):(run?5:2.6)*posture.speed)*(m>0?1:0),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),vx=(-sy*f+cy*s)*spd*dt,vz=(-cy*f-sy*s)*spd*dt;
+  if(vx&&!blocked(P.x+vx,P.z,lim))P.x+=vx;if(vz&&!blocked(P.x,P.z+vz,lim))P.z+=vz;
+  const nf=pickFloor(P.x,P.z,lim);if(nf!=null)P.fh=nf;
+  const ns=P.fh+1.6;
+  if(ns>=surf)P.eye+=(ns-P.eye)*Math.min(1,dt*9);
+  else if(dive)P.eye-=2.1*dt;
+  else if(P.eye<surf-.02)P.eye+=(keys.has('Space')?2.6:1.4)*dt;
+  else P.eye+=(surf-P.eye)*Math.min(1,dt*5);
+  const k=gi(P.x,P.z);P.eye=Math.max(P.fh+.45,Math.min((k>=0?CEIL[k]:4)-.2,P.eye));
+  const onDryLanding=started&&P.fh>=.15&&P.x>=24.85&&P.x<=25.75&&Math.abs(P.z-checkpoint.z)<1.35;
+  if(onDryLanding&&!atCheckpoint&&!checkpointReached)sendMemory('checkpoint-reached');
+  atCheckpoint=onDryLanding;
+  if(jumpQ&&P.eye>=surf-.02&&!diving&&!exitStarted)jumpVelocity=5.3;jumpQ=false;
+  if(jumpHeight>0||jumpVelocity>0){jumpVelocity-=13*dt;jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt);if(jumpHeight===0)jumpVelocity=0;}
+  const moving=m>0;P.phase+=moving?dt*(run?11:7.5):0;
+  const nowSwim=P.fh+1.6<surf,bob=nowSwim?Math.sin(t*1.3)*.035:(moving?Math.sin(P.phase)*.04:0);
+  if(page.visible){
+    page.position.y=1.13+.06*Math.sin(t*1.8);
+    page.rotation.y=-Math.PI/2+.24*Math.sin(t);
+    memoryButton.hidden=!nearPage();
+  }
+  const atLadder=started&&nearLadder();if(atLadder!==ladderPrompt){ladderPrompt=atLadder;exitButton.hidden=!atLadder;if(atLadder)say('梯子通向天窗 · 按 E 或点击按钮离开本层');}
+  cam.position.set(P.x,Math.min((k>=0?CEIL[k]:4)-.15,P.eye+jumpHeight+bob-posture.update(dt,!nowSwim)),P.z);cam.rotation.set(P.pitch+(nowSwim?Math.sin(t*.9)*.01:0),P.yaw,nowSwim?Math.sin(t*.7)*.012:0);cam.updateMatrixWorld();
+  P.rip+=((moving&&P.fh<WL?1:0)-P.rip)*Math.min(1,dt*3);WU.uPl.value.set(P.x,0,P.z);WU.uRip.value=P.rip*(nowSwim?1:.5);
+  const uw=cam.position.y<WL;
+  updateJellies(P,dt,t,HQ);
+  if(uw!==wasUW){wasUW=uw;nextReflectionAt=-Infinity;S.fog.color.copy(uw?FOGU:FOG);S.fog.density=uw?.065:FD;S.background.copy(uw?FOGU:FOG);uwEl.style.opacity=uw?1:0;}
+  const deep=P.x>=26&&P.x<=64&&P.z>=42&&P.z<=68;
+  if(uw){
+    const k=THREE.MathUtils.smoothstep(-cam.position.y,1,11);
+    S.fog.color.copy(FOGU).lerp(deepFog,k);
+    S.background.copy(S.fog.color);S.fog.density=.065+.048*k;
+  }
+  const gate=deep&&P.eye> -2.68&&Math.abs(P.z-53)<3&&Math.abs(Math.abs(P.x-41)-3)<2;
+  if(gate&&!atDiveGate)say(mobile?'按住「下潜」至 3 米，沿蓝灯游过潜廊':'按住 C 下潜至 3 米，沿蓝灯游过潜廊');
+  atDiveGate=gate;
+  const label=deep?'深水区 · '+Math.max(0,-P.eye).toFixed(1)+' m':'Level 37';
+  if(title.textContent!==label){
+    title.textContent=label;
+    $('name').querySelector('span').textContent=deep?'Level 37 · Deep Water':'Sublimity · 泳池间';
+  }
+  WU.uFogC.value.copy(S.fog.color);WU.uFogD.value=S.fog.density;
+  const a=AREAS.find(r=>P.x>=r[0]&&P.x<=r[2]&&P.z>=r[1]&&P.z<=r[3]);
+  if(a&&a[4]!==areaName){areaName=a[4];if(areaName&&started){areaEl.textContent=areaName;areaEl.style.opacity=1;clearTimeout(frame.k);frame.k=setTimeout(()=>areaEl.style.opacity=0,2200);}}
+  soundTick(uw);
+  if(HQ&&!uw&&timestamp+.75>=nextReflectionAt){
+    renderRefl();
+    nextReflectionAt=timestamp>=nextReflectionAt+REFLECTION_INTERVAL
+      ?timestamp+REFLECTION_INTERVAL:nextReflectionAt+REFLECTION_INTERVAL;
+  }
+  R.render(S,cam);
+  if(mapOn)drawMap();
+  if(started&&!checked&&HQ&&!document.hidden&&intro.style.display==='none'){
+    const fps=fpsSample.record(timestamp);
+    if(fps!==null){checked=true;if(fps<28){setQ(false);say('画面有点卡，已切到流畅画质');}}
+  }
+}
+R.setAnimationLoop(frame);
+}
+</script>
+</body>
+</html>

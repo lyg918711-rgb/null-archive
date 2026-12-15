@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101314" />
+    <link rel="icon" href="/archive.svg" type="image/svg+xml" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="gaming" />
+    <meta name="description" content="NULL ARCHIVE — 悬疑探索与解谜游戏" />
+    <title>NULL ARCHIVE — 游戏原型</title>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <aside class="sidebar" id="navigation-drawer" aria-label="游戏导航" aria-hidden="true" inert>
+        <div class="drawer-heading">
+          <a class="brand" href="#room" aria-label="NULL ARCHIVE 首页">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="brand-copy"><strong>NULL ARCHIVE</strong><small>探索 · 解谜 · 揭开真相</small></span>
+          </a>
+          <button class="drawer-close" id="nav-close" aria-label="收起导航">×</button>
+        </div>
+
+        <div class="nav-caption">档案系统 <span>01 / 05</span></div>
+        <nav class="primary-nav" id="primary-nav"></nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-foot"><span class="live-dot"></span> ARCHIVE SYSTEM <span>v. 0.1</span></div>
+      </aside>
+
+      <main class="main-view" id="room">
+        <header class="topbar">
+          <div class="location-lockup"><button class="location-icon" id="nav-trigger" aria-label="打开导航" aria-expanded="false">⌂</button><div><span class="eyebrow">当前区域</span><strong><span id="location-name">实验室</span> <span class="slash">/</span> <span id="location-variant">表世界</span> <span class="slash">/</span> <span id="location-time">现在</span></strong></div></div>
+          <div class="topbar-status"><span class="signal"><i></i><i></i><i></i><i></i></span><span>信号不稳定</span><span class="topbar-divider"></span><span class="clock-label">LOCAL TIME <b>--:--:--</b></span></div>
+          <button class="world-toggle" id="world-toggle" type="button" hidden>进入里世界</button>
+          <button class="backpack-trigger" id="backpack-trigger" data-page="inventory" aria-label="打开背包"><span aria-hidden="true">▣</span><small>背包</small></button>
+          <button class="save-exit-trigger" type="button">保存并退出</button>
+        </header>
+
+        <section class="scene-stage" aria-label="实验室场景">
+          <div class="scene-vignette" aria-hidden="true"></div>
+          <div class="scene-grain" aria-hidden="true"></div>
+          <div class="scene-label"><span class="recording-dot"></span><span>现场记录</span><b id="scene-world-label">LAB / 001 · SURFACE</b></div>
+          <label class="timeline-control"><span>时间状态</span><select id="timeline-select" aria-label="切换实验室时间状态"><option value="past">过去</option><option value="now" selected>现在</option><option value="future">未来</option></select></label>
+          <div class="scene-instruction"><span class="mouse-hint" aria-hidden="true">⌖</span><span>拖动观察 · 点击调查</span></div>
+          <div id="scene-container" class="scene-container"></div>
+
+          <div class="scene-heading" aria-hidden="true"><span class="eyebrow">未知设施 · 记录 001</span><h1>一切的起点。</h1><p>记忆中断。实验室无人。</p></div>
+
+          <div class="hotspot-hint" id="hotspot-hint" aria-hidden="true"><span class="hint-bracket">[</span><span id="hint-name">调查物件</span><span class="hint-action">点击查看</span><span class="hint-bracket">]</span></div>
+
+          <article class="inspect-card" id="inspect-card" aria-live="polite" aria-atomic="true">
+            <div class="inspect-topline"><span><span class="live-dot"></span> 现场观察</span><span class="inspect-index" id="inspect-index">SYS / 00</span></div>
+            <div class="inspect-content"><span class="inspect-symbol" id="inspect-symbol" aria-hidden="true">⌕</span><div><h2 id="inspect-title">实验室</h2><p id="inspect-description">光线昏暗，设备仍在运行。点击场景中的物品，查看现场记录。</p></div></div>
+            <button class="inspect-close" id="inspect-close" aria-label="关闭调查结果">×</button>
+          </article>
+
+          <div class="room-coordinates" aria-hidden="true"><span>SECTOR A</span><i></i><span>COORD. UNKNOWN</span></div>
+        </section>
+
+        <footer class="bottom-bar">
+          <div class="chapter-marker"><span class="chapter-number">01</span><span class="chapter-rule"></span><span>初始记录</span></div>
+          <div class="terminal-preview"><span class="terminal-caret">›</span><span id="terminal-preview-text">正在连接未知服务器…</span><span class="typing-block" aria-hidden="true"></span></div>
+          <div class="bottom-actions" aria-label="角色与记忆">
+            <button class="bottom-action" id="profile-trigger" data-page="profile"><span class="bottom-action-icon" aria-hidden="true">◉</span><span>角色资料</span></button>
+            <button class="bottom-action" id="memory-trigger" data-page="memory"><span class="bottom-action-icon" aria-hidden="true">◫</span><span>记忆之书</span></button>
+          </div>
+        </footer>
+
+        <div class="scanline" aria-hidden="true"></div>
+      </main>
+
+      <main class="level0-view" id="level0-view" aria-label="后室 Level 0" hidden>
+        <header class="level0-topbar">
+          <div class="level0-identity"><span class="level0-record-dot"></span><div><span class="eyebrow">后室层级档案 · 进入中</span><strong>Level 0 <small>/ 黄色迷宫</small></strong></div></div>
+          <div class="level0-status"><span class="level0-status-mark"></span><span id="level0-status-text">信号不稳定 · 寻找 EXIT</span></div>
+          <button class="backpack-trigger level0-backpack" id="level0-backpack-trigger" aria-label="打开背包"><span aria-hidden="true">▣</span><small>背包</small></button>
+          <button class="level-bgm-toggle" type="button" data-bgm-toggle aria-label="关闭背景音乐" aria-pressed="true">♫ 音乐</button>
+          <button class="save-exit-trigger" type="button">保存并退出</button>
+        </header>
+        <section class="level0-stage" aria-label="第一人称 3D 场景">
+          <div class="level0-renderer" id="level0-renderer"></div>
+          <div class="level0-vignette" aria-hidden="true"></div>
+          <div class="level0-grain" aria-hidden="true"></div>
+          <div class="level0-coordinates"><span>LEVEL 0</span><i></i><span>POSITION UNKNOWN</span></div>
+          <div class="level0-crosshair" aria-hidden="true"><i></i><i></i></div>
+          <button class="bang-interact" id="level0-exit-interact" type="button" disabled>寻找 EXIT 标记</button>
+          <div class="level0-entry" id="level0-entry">
+            <span class="eyebrow">LEVEL 0 · 黄色迷宫</span>
+            <h1>你已进入后室。</h1>
+            <p>WASD 移动，Shift 奔跑，空格跳跃，C 蹲下或起身，鼠标观察。左上角显示区号，信号越强就越靠近出口。找到红色 EXIT 后按 E 返回实验室。按 Esc 退出指针锁定。</p>
+            <button id="level0-enter" type="button">开始探索 <span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="level0-mobile-controls" id="level0-mobile-controls" aria-label="触屏操作">
+            <div class="virtual-joystick" id="move-pad" aria-label="移动摇杆" role="application"><span class="joystick-ring"></span><span class="joystick-knob" id="move-knob"></span></div>
+            <span class="touch-look-hint">滑动右侧区域转动视角</span>
+            <button class="jump-action" id="level0-jump" type="button" aria-label="跳跃">跳跃</button>
+          </div>
+          <div class="level0-control-hint"><span>W A S D</span> 移动 <i></i> <span>MOUSE</span> 观察 <i></i> <span>E</span> 使用出口</div>
+        </section>
+      </main>
+
+      <main class="level0-view level4-view" id="level4-view" aria-label="后室 Level 4 空旷办公室" hidden>
+        <header class="level0-topbar">
+          <div class="level0-identity"><span class="level0-record-dot"></span><div><span class="eyebrow">后室层级档案 · 进入中</span><strong>Level 4 <small>/ 空旷办公室</small></strong></div></div>
+          <div class="level0-status"><span class="level0-status-mark"></span><span id="level4-status-text">调查散落在办公桌上的记录</span></div>
+          <button class="backpack-trigger level0-backpack" id="level4-backpack-trigger" aria-label="打开背包"><span aria-hidden="true">▣</span><small>背包</small></button>
+          <button class="level-bgm-toggle" type="button" data-bgm-toggle aria-label="关闭背景音乐" aria-pressed="true">♫ 音乐</button>
+          <button class="save-exit-trigger" type="button">保存并退出</button>
+        </header>
+        <section class="level0-stage level4-stage" aria-label="第一人称办公室 3D 场景">
+          <div class="level0-renderer" id="level4-renderer"></div>
+          <div class="level0-vignette" aria-hidden="true"></div>
+          <div class="level0-grain" aria-hidden="true"></div>
+          <div class="level0-coordinates"><span>LEVEL 4</span><i></i><span>OFFICE ARCHIVE</span></div>
+          <div class="level0-crosshair" aria-hidden="true"><i></i><i></i></div>
+          <button class="bang-interact level4-interact" id="level4-interact" type="button" disabled>靠近文件或整理台 · E</button>
+          <article class="level4-document-panel" id="level4-document-panel" aria-live="polite" hidden>
+            <button class="level4-close" id="level4-document-close" type="button" aria-label="关闭文件">×</button>
+            <span class="eyebrow" id="level4-document-code">DOCUMENT / --</span>
+            <h2 id="level4-document-title">记录标题</h2>
+            <strong id="level4-document-date">日期</strong>
+            <p id="level4-document-body">记录内容</p>
+            <button class="level4-file-button" id="level4-file-button" type="button">归档这份记录</button>
+          </article>
+          <section class="level4-sort-panel" id="level4-sort-panel" aria-labelledby="level4-sort-title" hidden>
+            <button class="level4-close" id="level4-sort-close" type="button" aria-label="关闭整理台">×</button>
+            <span class="eyebrow">RECORDS / CHRONOLOGICAL ORDER</span>
+            <h2 id="level4-sort-title">按发生时间整理文件</h2>
+            <p>四份记录已经归档。请从最早到最晚排列日期。</p>
+            <div class="level4-sort-slots" id="level4-sort-slots">
+              <button class="level4-sort-slot" type="button" data-slot="0" aria-label="第一份文件：未选择"><small>01</small><b>?</b></button>
+              <button class="level4-sort-slot" type="button" data-slot="1" aria-label="第二份文件：未选择"><small>02</small><b>?</b></button>
+              <button class="level4-sort-slot" type="button" data-slot="2" aria-label="第三份文件：未选择"><small>03</small><b>?</b></button>
+              <button class="level4-sort-slot" type="button" data-slot="3" aria-label="第四份文件：未选择"><small>04</small><b>?</b></button>
+            </div>
+            <p class="level4-sort-feedback" id="level4-sort-feedback" aria-live="polite"></p>
+            <button class="level4-submit" id="level4-submit" type="button">提交排序</button>
+          </section>
+          <div class="level0-entry" id="level4-entry">
+            <span class="eyebrow">LEVEL 4 · 空旷办公室</span>
+            <h1>这里的文件被人打乱了。</h1>
+            <p>找到四份记录，核对日期和内容，再按时间顺序整理到档案台。排序正确后才能打开 EXIT。WASD 移动，鼠标观察；手机可用摇杆。</p>
+            <button id="level4-enter" type="button">进入办公区 <span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="level0-mobile-controls" id="level4-mobile-controls" aria-label="触屏操作">
+            <div class="virtual-joystick" id="level4-move-pad" aria-label="移动摇杆" role="application"><span class="joystick-ring"></span><span class="joystick-knob" id="level4-move-knob"></span></div>
+            <span class="touch-look-hint">滑动右侧区域转动视角</span>
+          </div>
+          <div class="level0-control-hint"><span>W A S D</span> 移动 <i></i> <span>MOUSE</span> 观察 <i></i> <span>E</span> 调查 / 整理</div>
+        </section>
+      </main>
+
+      <main class="level0-view level11-view" id="level11-view" aria-label="后室 Level 11 无尽城市" hidden>
+        <header class="level0-topbar">
+          <div class="level0-identity"><span class="level0-record-dot"></span><div><span class="eyebrow">后室层级档案 · 进入中</span><strong>Level 11 <small>/ 无尽城市</small></strong></div></div>
+          <div class="level0-status"><span class="level0-status-mark"></span><span>EMPTY CITY · 新场景</span></div>
+          <button class="backpack-trigger level0-backpack" id="level11-backpack-trigger" aria-label="打开背包"><span aria-hidden="true">▣</span><small>背包</small></button>
+          <button class="embedded-level-return" type="button" data-level="11">返回实验室</button>
+          <button class="level-bgm-toggle" type="button" data-bgm-toggle aria-label="关闭背景音乐" aria-pressed="true">♫ 音乐</button>
+          <button class="save-exit-trigger" type="button">保存并退出</button>
+        </header>
+        <section class="level0-stage" aria-label="Level 11 无尽城市场景"><div class="level0-renderer" id="level11-renderer"></div></section>
+      </main>
+
+      <main class="level0-view level14-view" id="level14-view" aria-label="后室 Level 14 乐园" hidden>
+        <header class="level0-topbar">
+          <div class="level0-identity"><span class="level0-record-dot"></span><div><span class="eyebrow">后室层级档案 · 坏结局路线</span><strong>Level 14 <small>/ 乐园</small></strong></div></div>
+          <div class="level0-status"><span class="level0-status-mark"></span><span>PARADISE · BAD END</span></div>
+          <button class="backpack-trigger level0-backpack" id="level14-backpack-trigger" aria-label="打开背包"><span aria-hidden="true">▣</span><small>背包</small></button>
+          <button class="embedded-level-return" id="accept-level14-ending" type="button">接受结局 · 返回实验室</button>
+          <button class="level-bgm-toggle" type="button" data-bgm-toggle aria-label="关闭背景音乐" aria-pressed="true">♫ 音乐</button>
+          <button class="save-exit-trigger" type="button">保存并退出</button>
+        </header>
+        <section class="level0-stage" aria-label="Level 14 乐园夜林场景"><div class="level0-renderer" id="level14-renderer"></div></section>
+      </main>
+
+      <main class="level0-view level94-view" id="level94-view" aria-label="后室 Level 94 Motion" hidden>
+        <header class="level0-topbar">
+          <div class="level0-identity"><span class="level0-record-dot"></span><div><span class="eyebrow">后室层级档案 · 进入中</span><strong>Level 94 <small>/ Motion</small></strong></div></div>
+          <div class="level0-status"><span class="level0-status-mark"></span><span>DREAMCORE · STILL MOVING</span></div>
+          <button class="backpack-trigger level0-backpack" id="level94-backpack-trigger" aria-label="打开背包"><span aria-hidden="true">▣</span><small>背包</small></button>
+          <button class="embedded-level-return" type="button" data-level="94">返回实验室</button>
+          <button class="level-bgm-toggle" type="button" data-bgm-toggle aria-label="关闭背景音乐" aria-pressed="true">♫ 音乐</button>
+          <button class="save-exit-trigger" type="button">保存并退出</button>
+        </header>
+        <section class="level0-stage" aria-label="Level 94 写实场景"><div class="level0-renderer" id="level94-renderer"></div></section>
+      </main>
+
+      <main class="level0-view level188-view" id="level188-view" aria-label="后室 Level 188 百窗庭" hidden>
+        <header class="level0-topbar">
+          <div class="level0-identity"><span class="level0-record-dot"></span><div><span class="eyebrow">后室层级档案 · 进入中</span><strong>Level 188 <small>/ 百窗庭</small></strong></div></div>
+          <div class="level0-status"><span class="level0-status-mark"></span><span>百窗庭 · CLASS 1</span></div>
+          <button class="backpack-trigger level0-backpack" id="level188-backpack-trigger" aria-label="打开背包"><span aria-hidden="true">▣</span><small>背包</small></button>
+          <button class="embedded-level-return" type="button" data-level="188">返回实验室</button>
+          <button class="level-bgm-toggle" type="button" data-bgm-toggle aria-label="关闭背景音乐" aria-pressed="true">♫ 音乐</button>
+          <button class="save-exit-trigger" type="button">保存并退出</button>
+        </header>
+        <section class="level0-stage" aria-label="Level 188 百窗庭场景"><div class="level0-renderer" id="level188-renderer"></div></section>
+      </main>
+
+      <main class="level0-view level11-view" id="explore-view" hidden>
+        <header class="level0-topbar">
+          <div class="level0-identity"><span class="level0-record-dot"></span><div><span class="eyebrow">后室层级档案 · 自由探索</span><strong></strong></div></div>
+          <div class="level0-status"></div>
+          <button class="backpack-trigger level0-backpack" id="explore-pack" aria-label="打开背包">背包</button>
+          <button class="embedded-level-return" type="button" data-level="">返回实验室</button>
+          <button class="level-bgm-toggle" type="button" data-bgm-toggle>♫ 音乐</button>
+          <button class="save-exit-trigger" type="button">保存并退出</button>
+        </header>
+        <section class="level0-stage"><div class="level0-renderer"></div><div class="level0-vignette"></div><div class="level0-grain"></div></section>
+      </main>
+      <main class="level0-view level23-view" id="level23-view" aria-label="后室 Level 23 石化花园" hidden>
+        <header class="level0-topbar">
+          <div class="level0-identity"><span class="level0-record-dot"></span><div><span class="eyebrow">后室层级档案 · 进入中</span><strong>Level 23 <small>/ 石化花园</small></strong></div></div>
+          <div class="level0-status"><span class="level0-status-mark"></span><span>PETRIFIED GARDEN · SEEDLING</span></div>
+          <button class="embedded-level-return" type="button" data-level="23">返回实验室</button>
+          <button class="level-bgm-toggle" type="button" data-bgm-toggle aria-label="关闭背景音乐" aria-pressed="true">♫ 音乐</button>
+          <button class="save-exit-trigger" type="button">保存并退出</button>
+        </header>
+        <section class="level0-stage" aria-label="Level 23 石化花园场景"><div class="level0-renderer" id="level23-renderer"></div></section>
+      </main>
+
+      <main class="level0-view level-aero-view" id="level-aero-view" aria-label="晴空水岛" hidden>
+        <header class="level0-topbar">
+          <div class="level0-identity"><span class="level0-record-dot"></span><div><span class="eyebrow">后室层级档案 · 进入中</span><strong>晴空水岛 <small>/ AERO</small></strong></div></div>
+          <div class="level0-status"><span class="level0-status-mark"></span><span>BLUE SKY · GLASS ISLAND</span></div>
+          <button class="embedded-level-return" type="button" data-level="aero">返回实验室</button>
+          <button class="level-bgm-toggle" type="button" data-bgm-toggle aria-label="关闭背景音乐" aria-pressed="true">♫ 音乐</button>
+          <button class="save-exit-trigger" type="button">保存并退出</button>
+        </header>
+        <section class="level0-stage" aria-label="晴空水岛场景"><div class="level0-renderer" id="level-aero-renderer"></div></section>
+      </main>
+
+      <main class="level0-view level37-view" id="level37-view" aria-label="后室 Level 37" hidden>
+        <header class="level0-topbar">
+          <div class="level0-identity"><span class="level0-record-dot"></span><div><span class="eyebrow">后室层级档案 · 进入中</span><strong>Level 37 <small>/ 崇高</small></strong></div></div>
+          <div class="level0-status"><span class="level0-status-mark"></span><span>POOLROOMS · 新场景</span></div>
+          <button class="backpack-trigger level0-backpack" id="level37-backpack-trigger" aria-label="打开背包"><span aria-hidden="true">▣</span><small>背包</small></button>
+          <button class="embedded-level-return" type="button" data-level="37">返回实验室</button>
+          <button class="level-bgm-toggle" type="button" data-bgm-toggle aria-label="关闭背景音乐" aria-pressed="true">♫ 音乐</button>
+          <button class="save-exit-trigger" type="button">保存并退出</button>
+        </header>
+        <section class="level0-stage" aria-label="Level 37 场景"><div class="level0-renderer" id="level37-renderer"></div></section>
+      </main>
+
+      <main class="level0-view levelbang-view" id="level-bang-view" aria-label="后室 Level ! 逃离走廊" hidden>
+        <header class="level0-topbar">
+          <div class="level0-identity"><span class="level0-record-dot"></span><div><span class="eyebrow">后室层级档案 · 进入中</span><strong>Level ! <small>/ 逃离走廊</small></strong></div></div>
+            <div class="level0-status"><span class="level0-status-mark"></span>实体逼近 · 寻找唯一出口</div>
+          <button class="backpack-trigger level0-backpack" id="levelbang-backpack-trigger" aria-label="打开背包"><span aria-hidden="true">▣</span><small>背包</small></button>
+          <button class="level-bgm-toggle" type="button" data-bgm-toggle aria-label="关闭背景音乐" aria-pressed="true">♫ 音乐</button>
+          <button class="save-exit-trigger" type="button">保存并退出</button>
+        </header>
+        <section class="level0-stage" aria-label="第一人称逃离走廊 3D 场景">
+          <div class="level0-renderer" id="levelbang-renderer"></div>
+          <div class="level0-vignette" aria-hidden="true"></div>
+          <div class="level0-grain" aria-hidden="true"></div>
+            <div class="level0-coordinates"><span>LEVEL !</span><i></i><span>DOOR HALL</span></div>
+          <div class="level0-crosshair" aria-hidden="true"><i></i><i></i></div>
+          <p class="bang-status" id="bang-status" aria-live="polite">实体在身后追来。只有贴有红色「!」的门可以离开。</p>
+          <button class="bang-interact" id="bang-interact" type="button" disabled>靠近门后检查</button>
+          <div class="level0-entry" id="bang-entry">
+            <span class="eyebrow">LEVEL ! · 逃离走廊</span>
+            <h1>身后有东西追来了。</h1>
+            <p>暗红色长廊两侧排列着许多门，实体正在身后逼近。只有贴有红色「!」标记的门能离开，门后会随机连接至 Level 0000、Level 11、Level 37、Level Fun 或晴空水岛；普通门无法打开。WASD 移动，空格跳跃；靠近门后按 E 或点击屏幕按钮检查。被实体抓住会自动传送至 Level 14 坏结局路线，按住 Shift 可以加速。</p>
+            <button id="bang-enter" type="button">开始探索 <span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="level0-mobile-controls" id="bang-mobile-controls" aria-label="触屏操作">
+            <div class="virtual-joystick" id="bang-move-pad" aria-label="移动摇杆" role="application"><span class="joystick-ring"></span><span class="joystick-knob" id="bang-move-knob"></span></div>
+            <span class="touch-look-hint">滑动右侧区域转动视角</span>
+            <button class="jump-action" id="bang-jump" type="button" aria-label="跳跃">跳跃</button>
+          </div>
+          <div class="level0-control-hint"><span>W A S D</span> 移动 <i></i> <span>SHIFT</span> 加速 <i></i> <span>MOUSE</span> 观察 <i></i> <span>E</span> 进门</div>
+        </section>
+      </main>
+
+      <main class="level0-view level-fun-view" id="level-fun-view" aria-label="后室 Level Fun" hidden>
+        <header class="level0-topbar">
+          <div class="level0-identity"><span class="level0-record-dot"></span><div><span class="eyebrow">后室层级档案 · 进入中</span><strong>Level Fun <small>/ 派对区域</small></strong></div></div>
+          <div class="level0-status"><span class="level0-status-mark"></span><span>PARTY ZONE · 新场景</span></div>
+          <button class="backpack-trigger level0-backpack" id="levelfun-backpack-trigger" aria-label="打开背包"><span aria-hidden="true">▣</span><small>背包</small></button>
+          <button class="embedded-level-return" type="button" data-level="fun">返回实验室</button>
+          <button class="level-bgm-toggle" type="button" data-bgm-toggle aria-label="关闭背景音乐" aria-pressed="true">♫ 音乐</button>
+          <button class="save-exit-trigger" type="button">保存并退出</button>
+        </header>
+        <section class="level0-stage" aria-label="Level Fun 场景"><div class="level0-renderer" id="levelfun-renderer"></div></section>
+      </main>
+
+      <div class="nav-backdrop" id="nav-backdrop"></div>
+      <div class="panel-backdrop" id="panel-backdrop"></div>
+      <aside class="system-panel" id="system-panel" aria-label="档案窗口" aria-hidden="true" inert>
+        <div class="panel-top"><span class="panel-kicker"><span class="live-dot"></span> NULL ARCHIVE <b id="panel-code">SYS / 01</b></span><div class="panel-actions"><button id="panel-nav" class="panel-nav" aria-label="打开档案导航">☰</button><button id="panel-close" class="panel-close" aria-label="关闭窗口">×</button></div></div>
+        <div id="panel-content" class="panel-content"></div>
+      </aside>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <section class="start-screen" id="start-screen" role="dialog" aria-modal="true" aria-labelledby="start-title">
+        <div class="start-screen-grid" aria-hidden="true"></div>
+        <div class="start-screen-top"><span class="start-mark"><i></i><i></i><i></i></span><span>NULL ARCHIVE <small>FIELD RECORD / 001</small></span></div>
+        <div class="start-screen-content">
+          <span class="eyebrow">EXPLORATION SYSTEM · ONLINE</span>
+          <h1 id="start-title">NULL<br><em>ARCHIVE</em></h1>
+          <p>记忆中断。实验室无人。<br>调查现场，寻找事件留下的记录。</p>
+          <button id="start-game-button" type="button"><span>开始游戏</span><i aria-hidden="true">↗</i></button>
+          <small class="start-screen-note" id="start-screen-status">档案进度会保存在此浏览器。刷新后从实验室开始。</small>
+          <button class="start-retry-button" id="start-save-retry" type="button" hidden>重试保存</button>
+        </div>
+        <div class="start-screen-footer"><span>LOCAL SESSION / 001</span><span>UNKNOWN SOURCE</span></div>
+      </section>
+      <section class="ending-screen" id="ending-screen" role="dialog" aria-modal="true" aria-labelledby="ending-screen-title" hidden>
+        <div class="ending-screen-top"><span class="eyebrow">ARCHIVE / CONCLUSION ROUTES</span><button id="ending-close" type="button">返回游戏</button></div>
+        <div class="ending-screen-content">
+          <span class="eyebrow" id="ending-screen-kind">FINAL RECORD</span>
+          <h1 id="ending-screen-title">结局路线</h1>
+          <p id="ending-screen-story">选择一条已解锁的路线。未满足的条件会列在每条路线下方。</p>
+          <div class="ending-candidates" id="ending-candidates"></div>
+          <button class="new-cycle-button" id="new-cycle-button" type="button" hidden>开始新周目 <span aria-hidden="true">↻</span></button>
+        </div>
+        <div class="ending-screen-footer"><span>RECORDS PERSIST LOCALLY</span><span id="ending-permanent-note"></span></div>
+      </section>
+      <div class="glitch-overlay" id="glitch-overlay" aria-hidden="true" hidden>
+        <div class="glitch-bars"><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="glitch-code">SIGNAL ERROR / 0000</span>
+        <strong>连接中断</strong>
+        <span class="glitch-subline">UNKNOWN SPACE DETECTED</span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vite/
+.DS_Store
+Thumbs.db
+
+# Original model archives (about 160 MB). Only needed to rerun .model-tools/build.mjs
+新建文件夹/
+
+# Local tunnel binary, not project source
+.model-tools/cloudflared.exe

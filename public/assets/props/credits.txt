@@ -1,0 +1,54 @@
+NULL ARCHIVE / CC BY 4.0
+Models converted to GLB, scaled and optimized. Cabinet and lamp simplified, lamp animation removed. Materials and lighting adapted for each room.
+
+cabinet.glb
+Model Information:
+* title:	Antique Apothecary Cabinet
+* source:	https://sketchfab.com/3d-models/antique-apothecary-cabinet-70e0c0bdfd3249ada1ce4152f3f489f4
+* author:	Azura_SQ (https://sketchfab.com/Azura_SQ)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Antique Apothecary Cabinet" (https://sketchfab.com/3d-models/antique-apothecary-cabinet-70e0c0bdfd3249ada1ce4152f3f489f4) by Azura_SQ (https://sketchfab.com/Azura_SQ) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+lamp.glb
+Model Information:
+* title:	Decorated wedding lamp animated
+* source:	https://sketchfab.com/3d-models/decorated-wedding-lamp-animated-f36073c93ebb4860b2dd83245848bf23
+* author:	DANILADESIGN.RU (https://sketchfab.com/vychurov)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Decorated wedding lamp animated" (https://sketchfab.com/3d-models/decorated-wedding-lamp-animated-f36073c93ebb4860b2dd83245848bf23) by DANILADESIGN.RU (https://sketchfab.com/vychurov) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+computer.glb
+Model Information:
+* title:	Retro-computer
+* source:	https://sketchfab.com/3d-models/retro-computer-d7fba05a4707497685406c2df01c856c
+* author:	gettgott (https://sketchfab.com/gettgott)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Retro-computer" (https://sketchfab.com/3d-models/retro-computer-d7fba05a4707497685406c2df01c856c) by gettgott (https://sketchfab.com/gettgott) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+jelly.glb
+Model Information:
+* title:	Crystal Jellyfish (Leptomedusae)
+* source:	https://sketchfab.com/3d-models/crystal-jellyfish-leptomedusae-38ac0d91213d447eb3366f615298ce8f
+* author:	n- (https://sketchfab.com/n-)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Crystal Jellyfish (Leptomedusae)" (https://sketchfab.com/3d-models/crystal-jellyfish-leptomedusae-38ac0d91213d447eb3366f615298ce8f) by n- (https://sketchfab.com/n-) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c1712">
+<title>Level 23 · 石化花园</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;overflow:hidden;background:#0b130f;color:#e9ede1;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}canvas{display:block;width:100%;height:100%;outline:0;touch-action:none}.hud{position:fixed;z-index:2;inset:0;pointer-events:none}.plate{position:absolute;top:14px;padding:10px 13px;border:1px solid #d1dfc32a;background:#0b1512c9;color:#e6e9dc;box-shadow:0 8px 28px #0005;backdrop-filter:blur(10px)}.identity{left:14px}.readout{right:14px;text-align:right}.eyebrow{display:block;color:#9faf92;font:9px/1.5 ui-monospace,monospace;letter-spacing:.14em}.name{font-size:14px}.readout strong{display:block;margin-top:2px;color:#c8dda1;font:600 13px ui-monospace,monospace}.readout small{display:block;margin-top:3px;color:#c5cdc0;font-size:10px}.message{position:absolute;top:78px;left:50%;max-width:min(580px,calc(100% - 28px));transform:translateX(-50%);padding:9px 13px;border:1px solid #a5c67c55;background:#09130fe8;color:#edf1df;text-align:center;font-size:12px;line-height:1.65;opacity:0;transition:opacity .25s}.message.on{opacity:1}.hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:7px 11px;border:1px solid #b4cc913f;background:#0b1512c4;color:#d8e0ce;font:10px ui-monospace,monospace;white-space:nowrap}.cross{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #d8e6bcad;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 5px #7fa56d}.intro{position:fixed;z-index:5;inset:0;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 43%,#34483b99,#07100df2)}.intro[hidden]{display:none}.card{width:min(600px,100%);padding:26px;border:1px solid #b8cc9560;background:linear-gradient(145deg,#1d2a22f7,#0e1713f5);box-shadow:0 26px 100px #000b;color:#e7ebdd}.tag{color:#b4ce8d;font:10px ui-monospace,monospace;letter-spacing:.17em}.card h1{margin:12px 0 10px;font-size:clamp(30px,6vw,44px);font-weight:500;letter-spacing:.05em}.card p{color:#cad2c4;font-size:13px;line-height:1.9}.help{margin:15px 0 18px;color:#aebaaa;font-size:11px;line-height:1.95}.btn{min-height:43px;padding:0 18px;border:1px solid #a8c67a8a;background:#83a95527;color:#e8efda;font:inherit;cursor:pointer}.btn:hover{background:#83a9554d}.mobile{position:fixed;z-index:3;right:20px;bottom:20px;display:none;min-width:66px;min-height:66px;border:1px solid #bdd79772;border-radius:50%;background:#09140fe8;color:#e6edd9;touch-action:none}.stick{position:fixed;z-index:3;left:20px;bottom:18px;display:none;width:118px;height:118px;border:1px solid #bdd7975c;border-radius:50%;background:#08130f9c;touch-action:none}.stick:before{content:"";position:absolute;inset:25px;border:1px solid #bdd79730;border-radius:50%}.stick b{position:absolute;left:38px;top:38px;width:40px;height:40px;border:1px solid #bdd79782;border-radius:50%;background:#9dbf6b40}@media(hover:none){.mobile,.stick{display:block}.hint{left:auto;right:12px;bottom:153px;max-width:42%;white-space:normal;text-align:center;font-size:9px}.readout{top:83px}.message{top:138px}}
+.intro{overflow:auto}
+.card{max-height:100%;overflow:auto}
+@media(max-height:490px){.intro{padding:8px}.card{padding:14px}.card h1{margin:4px 0;font-size:24px}.card p,.help{line-height:1.5;margin:6px 0}.message{top:65px}}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Level 23 石化花园第一人称场景"></canvas>
+<div class="hud"><div class="plate identity"><span class="eyebrow">LEVEL 23 / PETRIFIED GARDEN</span><div class="name">石化花园</div></div><div class="plate readout"><span class="eyebrow">FIELD POSITION</span><strong id="zone-label">地表 · 幽暗林间</strong><small>目标：找到基苗前哨</small></div><div class="message" id="message"></div><div class="cross"></div><div class="hint" id="hint">W 前进 · A 左移 · S 后退 · D 右移 · E 调查</div></div>
+<div class="stick" id="stick"><b id="knob"></b></div><button class="mobile" id="interact" type="button">调查</button>
+<section class="intro" id="intro"><div class="card"><span class="tag">FIELD LOG · MEG / SEEDLING</span><h1>石化花园</h1><p>一颗被树木缠绕的巨大天体。地表密林几乎吞没所有光线；树种来自不同的生态区，许多枝干已经灰白石化。树冠之上有一颗永不移动的恒星。地表裂隙通向地下光穴——那里有发光植物、古老遗迹，以及持续发出低语的微光生物。</p><div class="help">从空心绿树入口出发，沿着根系和微光找到下沉隧道；穿过地下森林，抵达 M.E.G.「基苗」前哨与稳定出口。<br>电脑：WASD 移动，鼠标拖动转向，E 调查，Shift 快跑，空格跳跃，C 蹲下或起身<br>手机：左侧摇杆移动，拖动场景转向，右侧按钮调查</div><button class="btn" id="begin" type="button">进入林地</button></div></section>
+<section class="intro" id="ending" hidden><div class="card"><span class="tag">MEG OUTPOST · SEEDLING</span><h1>抵达基苗</h1><p>前哨的守卫确认了这条稳定路线。营地中央的空心树通向深红森林；它的根须仍保持着温热。</p><button class="btn" id="leave-level" type="button">沿树洞离开</button></div></section>
+<script type="module">
+import { createPosture, createJump } from '../player-posture.js';
+import { createEmbeddedSession } from "../embedded-session.js";
+import * as THREE from '../level37-experience/three.module.min.js';
+const $=s=>document.querySelector(s),canvas=$('#canvas');let started=false,sceneReady=false,startQueued=false,levelLoadFailed=false;
+function startLevel(){if(levelLoadFailed){location.reload();return;}if(!sceneReady){startQueued=true;$('#begin').textContent='林地载入中…';return;}started=true;$('#intro').hidden=true;camera.position.set(player.x,floorY(player.z,player.x)+1.72,player.z);camera.rotation.set(0,player.yaw,0);say('空心绿树的入口在身后。前方林间那条淡绿微光，正通向地底。');}
+$('#begin').addEventListener('click',startLevel);
+function reportLevelError(error){levelLoadFailed=true;const detail=error?.message??String(error??'未知错误');$('#intro').hidden=false;$('#begin').textContent='重新加载林地';const message=$('#message');message.textContent='场景初始化失败：'+detail;message.classList.add('on');console.error('Level 23 scene error:',error);}
+addEventListener('error',event=>reportLevelError(event.error??event.message));addEventListener('unhandledrejection',event=>reportLevelError(event.reason));
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1510);scene.fog=new THREE.FogExp2(0x111b15,.017);
+const camera=new THREE.PerspectiveCamera(73,innerWidth/innerHeight,.12,500);camera.rotation.order='YXZ';scene.add(camera);
+import {buildGarden,floorY} from './garden.js?v=night-1';
+camera.position.set(0,1.72,-8);camera.rotation.y=Math.PI;
+const garden=buildGarden(scene,camera,renderer);
+addEventListener('resize',()=>{
+  renderer.setSize(innerWidth,innerHeight);
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+});
+const player={x:0,z:-8,yaw:Math.PI,pitch:0};let ended=false,last=performance.now(),look=null,touchLook=null,stickStart=null,stickId=null,move={x:0,y:0};const keys=new Set();
+function say(text){const el=$('#message');el.textContent=text;el.classList.add('on');clearTimeout(say.timer);say.timer=setTimeout(()=>el.classList.remove('on'),3600);}
+function nearbyObject(){const items=[{x:0,z:73,r:5,label:'E 沿裂隙进入隧道',kind:'tunnel'},{x:-27,z:155,r:10,label:'E 与 M.E.G. 基苗前哨联络',kind:'base'},{x:-27,z:171,r:4,label:'E 进入空心树离开',kind:'portal'}];return items.map(o=>({...o,d:Math.hypot(player.x-o.x,player.z-o.z)})).filter(o=>o.d<o.r).sort((a,b)=>a.d-b.d)[0]||null;}
+function interact(){if(!started||ended||session.paused)return;const o=nearbyObject();if(!o){say('枝叶间传来轻柔的“对不起”低语。微光正沿着根须向地下流去。');return;}if(o.kind==='tunnel'){player.x=0;player.z=79;player.pitch=-.32;player.yaw=Math.PI;return say('你踏进盘根包围的裂隙，地面开始向深处倾斜。');}if(o.kind==='base'){return say('基苗前哨仍在运作。营地中央那棵空心树保持着稳定的双向通道。');}if(o.kind==='portal'){ended=true;$('#ending').hidden=false;}}
+function hint(){
+  const {x,z}=player;
+  const zone=z<72?'地表 · 幽暗林间':z<105?'根系隧道 · 深处':
+    Math.hypot(x+27,z-160)<20?'光穴 · 基苗前哨':
+    Math.hypot(x-10,z-165)<15?'遗迹 · 环仪殿':
+    Math.hypot(x-7,z-139)<19?'地下光穴 · 莲池':'地下光穴 · 生物荧光';
+  const label=nearbyObject()?.label??(z>105?'沿青色菌群寻找前哨的暖灯':'沿微光前往地表裂隙');
+  if($('#zone-label').textContent!==zone)$('#zone-label').textContent=zone;
+  if($('#hint').textContent!==label)$('#hint').textContent=label;
+}
+window.__l23test={player,camera,floorY,renderer};sceneReady=true;if(startQueued)startLevel();$('#interact').addEventListener('pointerdown',e=>{e.preventDefault();interact();});$('#leave-level').addEventListener('click',()=>window.parent.postMessage({source:'null-archive-level23',type:'exit'},location.origin));
+addEventListener('keydown',e=>{if(e.code==='KeyE'){if(!e.repeat)interact();e.preventDefault();return;}keys.add(e.code);if(e.code.startsWith('Arrow'))e.preventDefault();});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
+canvas.addEventListener('pointerdown',e=>{if(!started)return;if(e.pointerType==='mouse'){look={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);if(e.detail>=2)canvas.requestPointerLock?.();}else if(e.clientX>innerWidth*.42){touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);}});canvas.addEventListener('pointermove',e=>{if(document.pointerLockElement===canvas){player.yaw-=e.movementX*.0025;player.pitch=THREE.MathUtils.clamp(player.pitch-e.movementY*.0024,-1.2,1.2);return;}const p=look?.id===e.pointerId?look:touchLook?.id===e.pointerId?touchLook:null;if(!p)return;player.yaw-=(e.clientX-p.x)*(e.pointerType==='touch'?.0045:.003);player.pitch=THREE.MathUtils.clamp(player.pitch-(e.clientY-p.y)*.003,-1.2,1.2);p.x=e.clientX;p.y=e.clientY;});const endLook=e=>{if(look?.id===e.pointerId)look=null;if(touchLook?.id===e.pointerId)touchLook=null;};canvas.addEventListener('pointerup',endLook);canvas.addEventListener('pointercancel',endLook);canvas.addEventListener('contextmenu',e=>e.preventDefault());const stick=$('#stick'),knob=$('#knob');stick.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;stickStart={x:e.clientX,y:e.clientY};stick.setPointerCapture(e.pointerId);updateStick(e);});function updateStick(e){if(!stickStart)return;let x=(e.clientX-stickStart.x)/48,y=(e.clientY-stickStart.y)/48,l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}move={x,y};knob.style.transform=`translate(${x*28}px,${y*28}px)`;}stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)updateStick(e);});function endStick(e){if(e.pointerId!==stickId)return;stickId=null;stickStart=null;move={x:0,y:0};knob.style.transform='';}stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+const session=createEmbeddedSession(()=>{keys.clear();look=touchLook=stickStart=stickId=null;move={x:0,y:0};document.querySelector("#knob").style.transform="";});
+const jump = createJump();
+const posture = createPosture({active:() => started && !ended && !session.paused, jump:() => jump.request()});
+function animate(now){
+  requestAnimationFrame(animate);
+  if(session.paused)return;
+  now=session.now(now);
+  const dt=Math.min((now-last)/1000,.1);
+  last=now;
+  if(started&&!ended){
+    let f=-move.y,s=move.x;
+    if(keys.has('KeyW')||keys.has('ArrowUp'))f++;
+    if(keys.has('KeyS')||keys.has('ArrowDown'))f--;
+    if(keys.has('KeyD')||keys.has('ArrowRight'))s++;
+    if(keys.has('KeyA')||keys.has('ArrowLeft'))s--;
+    const speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?7.2:4.9;
+    const distance=speed*posture.speed*dt/Math.max(1,Math.hypot(f,s));
+    const dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*distance;
+    const dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*distance;
+    if(dx&&garden.canMove(player.x+dx,player.z))player.x+=dx;
+    if(dz&&garden.canMove(player.x,player.z+dz))player.z+=dz;
+    camera.position.set(player.x,floorY(player.z,player.x)+1.72+jump.step(dt)-posture.update(dt),player.z);
+    camera.rotation.set(player.pitch,player.yaw,0);
+    hint();
+  }
+  if (!started || ended) posture.hide();
+  garden.update(now*.001);
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

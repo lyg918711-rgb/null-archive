@@ -1,0 +1,32 @@
+:root {
+  font-family: 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  color: #e4e5df;
+  background: #101314;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --bg: #101314;
+  --bg-raised: #171b1c;
+  --panel: #1b2021;
+  --line: rgba(200, 207, 194, 0.13);
+  --line-strong: rgba(200, 207, 194, 0.24);
+  --ink: #e4e5df;
+  --muted: #9ba09b;
+  --dim: #707773;
+  --teal: #7dc3af;
+  --teal-strong: #a3d9c6;
+  --amber: #bd9c69;
+  --danger: #c98170;
+  --mono: 'Cascadia Code', 'Consolas', monospace;
+  --sidebar: 244px;
+  --topbar: 74px;
+  --bottombar: 66px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #app { width: 100%; height: 100%; min-height: 100%; margin: 0; }
+body { overflow: hidden; background: var(--bg); }
+button, a { font: inherit; }
+button { color: inherit; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+::selection { background: rgba(125, 195, 175, .28); color: #f5f4ed; }
