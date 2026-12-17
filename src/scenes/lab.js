@@ -291,15 +291,23 @@ export function createLabScene(container, items) {
 
   let yaw=0, pitch=0, width=0, height=0, disposed=false;
   const clamp = T.MathUtils.clamp;
+  const a = new T.Vector3(), b = new T.Vector3();
+  let dragFrame = null;
+  function cancelDragFrame() {
+    if(dragFrame !== null) cancelAnimationFrame(dragFrame);
+    dragFrame = null;
+  }
   function draw() {
+    // A resize or scene update already renders the latest drag position.
+    cancelDragFrame();
     if(!width || !height || disposed) return;
     camera.position.set(yaw*.9,1.65,5.1);
     camera.rotation.set(-.095+pitch,-yaw,0,'YXZ');
     camera.updateMatrixWorld();
     renderer.render(scene,camera);
     for(const {button,x,y,z,w,h,prop} of targets) {
-      const a = new T.Vector3(x-w/2,y+h/2,z).project(camera);
-      const b = new T.Vector3(x+w/2,y-h/2,z).project(camera);
+      a.set(x-w/2,y+h/2,z).project(camera);
+      b.set(x+w/2,y-h/2,z).project(camera);
       button.hidden = (prop && !prop.visible) || a.x>1 || b.x< -1 || a.y< -1 || b.y>1;
       Object.assign(button.style,{
         left:width*(2+a.x+b.x)/4+'px', top:height*(2-a.y-b.y)/4+'px',
@@ -347,13 +355,16 @@ export function createLabScene(container, items) {
     e.target.setPointerCapture(e.pointerId);
   });
   listen(container,'pointermove',e=>{
-    if(!drag || !e.isPrimary) return;
+    if(!drag || !e.isPrimary || !height) return;
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(!moved && Math.hypot(dx,dy)<5) return;
     moved=true;
-    yaw=clamp(drag.yaw-dx/height*1.25,-.68,.68);
-    pitch=clamp(drag.pitch+dy/height,-.2,.19);
-    draw();
+    const nextYaw=clamp(drag.yaw-dx/height*1.25,-.68,.68);
+    const nextPitch=clamp(drag.pitch+dy/height,-.2,.19);
+    if(nextYaw===yaw && nextPitch===pitch) return;
+    yaw=nextYaw;
+    pitch=nextPitch;
+    if(dragFrame === null) dragFrame=requestAnimationFrame(draw);
   });
   listen(container,'pointerup',e=>{
     if(!drag || !e.isPrimary) return;
@@ -428,6 +439,7 @@ export function createLabScene(container, items) {
   model('switch',-1.94,1.2,.19,.31,0);
   return {dispose(){
     disposed=true;
+    cancelDragFrame();
     controller.abort();
     resize.disconnect();
     release(scene);

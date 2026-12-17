@@ -231,6 +231,17 @@ const saveProgress = () => {
 
 export const saveGame = () => saveProgress();
 
+// A damaged collection must not abort restoration of the rest of a v1 save.
+const savedList = value => Array.isArray(value) ? value : [];
+const savedPairs = value => savedList(value).filter(Array.isArray);
+const isLevelId = value => typeof value === 'string' || Number.isInteger(value);
+
+function restoreCatalog(ids, catalog, target) {
+  for (const id of savedList(ids)) {
+    if (typeof id === 'string' && Object.hasOwn(catalog, id)) target.set(id, catalog[id]);
+  }
+}
+
 const restoreProgress = () => {
   try {
     const saved = JSON.parse(window.localStorage.getItem(SAVE_KEY) ?? 'null');
@@ -240,14 +251,15 @@ const restoreProgress = () => {
       arcade = { issued:true, ticket:saved.arcade.ticket===true, dance:saved.arcade.dance===true };
       arcade.redeemed = arcade.ticket && arcade.dance && saved.arcade.redeemed===true;
     }
-    (saved.inventory ?? []).forEach((id) => { if (itemCatalog[id]) inventory.set(id, itemCatalog[id]); });
-    (saved.evidence ?? []).forEach((id) => { if (evidenceCatalog[id]) evidence.set(id, evidenceCatalog[id]); });
-    (saved.memoryPages ?? []).forEach((id) => { if (memoryPageCatalog[id]) memoryPages.set(id, memoryPageCatalog[id]); });
-    (saved.souvenirs ?? []).forEach((id) => { if (souvenirCatalog.some((item) => item.id === id)) souvenirs.add(id); });
-    (saved.universeClassifications ?? []).forEach(([id, source]) => {
+    restoreCatalog(saved.inventory, itemCatalog, inventory);
+    restoreCatalog(saved.evidence, evidenceCatalog, evidence);
+    restoreCatalog(saved.memoryPages, memoryPageCatalog, memoryPages);
+    savedList(saved.souvenirs).forEach((id) => { if (souvenirCatalog.some((item) => item.id === id)) souvenirs.add(id); });
+    savedPairs(saved.universeClassifications).forEach(([id, source]) => {
       if (universeSignalCatalog.some((signal) => signal.id === id) && ['A', 'B', 'C', 'UNKNOWN'].includes(source)) universeClassifications.set(id, source);
     });
-    (saved.levelRecords ?? []).forEach(([id, record]) => {
+    savedPairs(saved.levelRecords).forEach(([id, record]) => {
+      if (!isLevelId(id)) return;
       const key = String(id);
       if (levelInfo(key) && typeof record?.completed === 'boolean') {
         levelRecords.set(key, { id: key, ...levelInfo(key), completed: record.completed });
@@ -263,13 +275,13 @@ const restoreProgress = () => {
       }
     }
     if(aeroTour)knownRoutes.add('aero>plaza');
-    (saved.completedEndings ?? []).filter((id) => ['ordinary', 'signal', 'hidden', 'special', 'badend'].includes(id)).forEach((id) => completedEndings.add(id));
-    (saved.permanentFlags ?? []).filter((id) => ['specialEnding'].includes(id)).forEach((id) => permanentFlags.add(id));
+    savedList(saved.completedEndings).filter((id) => ['ordinary', 'signal', 'hidden', 'special', 'badend'].includes(id)).forEach((id) => completedEndings.add(id));
+    savedList(saved.permanentFlags).filter((id) => ['specialEnding'].includes(id)).forEach((id) => permanentFlags.add(id));
     innerWorldUnlocked = saved.innerWorldUnlocked === true;
     activeWorld = innerWorldUnlocked && saved.activeWorld === 'inner' ? 'inner' : 'surface';
     activeTimePeriod = ['past', 'now', 'future'].includes(saved.activeTimePeriod) ? saved.activeTimePeriod : 'now';
     if (saved.level37Checkpoint === 'deep-water-entrance') level37Checkpoint = saved.level37Checkpoint;
-    setSceneResume(saved.sceneResume?.level, saved.sceneResume?.position);
+    if (isLevelId(saved.sceneResume?.level)) setSceneResume(saved.sceneResume.level, saved.sceneResume.position);
     castleFrames = validCastleFrames(saved.castleFrames);
     hotelProgress = validHotelProgress(saved.hotelProgress);
   } catch {

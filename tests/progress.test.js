@@ -313,3 +313,45 @@ test('old saves keep level completions without guessing routes and reject stale 
   game = await reload();
   assert.deepEqual(game.getKnownRoutes(), new Set(['aero>plaza','11>5']));
 });
+
+test('damaged collections do not erase unrelated progress on the next save', async () => {
+  storage.clear();
+  storage.set('null-archive-save-v1', JSON.stringify({
+    version: 1,
+    inventory: {},
+    evidence: ['constructor', 'notice01'],
+    memoryPages: [['labPage'], 'level37Page'],
+    souvenirs: false,
+    completedEndings: 'badend',
+    permanentFlags: ['specialEnding'],
+    sceneResume: { level: '37' },
+    level37Checkpoint: 'deep-water-entrance',
+  }));
+  let game = await reload();
+  assert.equal(game.saveGame(), true);
+  game = await reload();
+  assert.deepEqual(game.getInventory(), []);
+  assert.deepEqual(game.getEvidence().map(item => item.id), ['notice01']);
+  assert.deepEqual(game.getMemoryPages().map(page => page.id), ['level37Page']);
+  assert.deepEqual(game.getCompletedEndings(), []);
+  assert.equal(game.hasPermanentFlag('specialEnding'), true);
+  assert.deepEqual(game.getSceneResume(), { level: '37' });
+  assert.equal(game.getLevel37Checkpoint(), 'deep-water-entrance');
+});
+
+test('bad entries in saved pairs do not hide later signal votes or completed exits', async () => {
+  storage.clear();
+  storage.set('null-archive-save-v1', JSON.stringify({
+    version: 1,
+    universeClassifications: [null, ['signal-01', 'B']],
+    levelRecords: [false, [['0'], { completed: true }], [37, { completed: true }]],
+    knownRoutes: ['0>lab', '37>fun'],
+    completedEndings: ['badend'],
+  }));
+  const game = await reload();
+  assert.equal(game.getUniverseSignals().find(signal => signal.id === 'signal-01').source, 'B');
+  assert.equal(record(game, 0), undefined);
+  assert.equal(record(game, 37).completed, true);
+  assert.deepEqual([...game.getKnownRoutes()], ['37>fun']);
+  assert.deepEqual(game.getCompletedEndings(), ['badend']);
+});

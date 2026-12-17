@@ -8,10 +8,11 @@ import { createArchivePanels } from './ui/archive-panels.js';
 import { createInteractionSystem } from './systems/interactions.js';
 import { createEmbeddedLevel } from './scenes/embedded-level.js';
 import { createBackroomsBgm } from './systems/backrooms-bgm.js';
-import { acceptLevel14Ending, addEvidence, addItem, addMemoryPage, addSouvenir, completeEnding, getCompletedEndings, getEndingChoices, getEvidence, getInventory, getLevel37Checkpoint, getSceneResume, getTimePeriod, getWorldState, grantAllArchiveData, hasMemoryPage, hasEvidence, hasItem, hasPermanentFlag, saveGame, saveLevel37Checkpoint, setSceneResume, setActiveWorld, setTimePeriod, startNewCycle, unlockInnerWorld } from './systems/game-state.js';
+import { acceptLevel14Ending, addEvidence, addItem, addMemoryPage, addSouvenir, completeEnding, getCompletedEndings, getEndingChoices, getEvidence, getInventory, getLevel37Checkpoint, getSceneResume, getTimePeriod, getWorldState, grantAllArchiveData, hasMemoryPage, hasEvidence, hasPermanentFlag, saveGame, saveLevel37Checkpoint, setSceneResume, setActiveWorld, setTimePeriod, startNewCycle, unlockInnerWorld } from './systems/game-state.js';
 
 import { findLevel, levelLabel, terminalLevelCodes } from './systems/levels.js';
 import { routeText } from './systems/routes.js';
+import { missingCircuitClues, terminalGuide } from './systems/terminal-guide.js';
 import { finishAeroTour, hasAeroTour, getKnownRoutes, hasFieldLoop } from './systems/game-state.js';
 import { getCastleFrames, getHotelProgress, readNextCycleLog, recordCastleFrames, recordHotelProgress } from './systems/game-state.js';
 const sceneRoot = document.querySelector('#scene-container');
@@ -581,12 +582,7 @@ const runTerminalCommand = (rawCommand) => {
     return { entered: false, output };
   }
   if (command === 'l-0') {
-    const requirements = [
-      [hasItem('accessCard'), '实验室门禁卡'],
-      [hasEvidence('paperFragment'), '未归档的实验摘要'],
-      [hasEvidence('powerNote'), '照明回路标记'],
-    ];
-    const missing = requirements.filter(([found]) => !found).map(([, label]) => label);
+    const missing = missingCircuitClues().map(clue => clue.name);
     if (missing.length) {
       const output = `镜像回路仍锁定。缺少记录：${missing.join('、')}。`;
       appendTerminalLine('$ L-0');
@@ -632,7 +628,6 @@ const runTerminalCommand = (rawCommand) => {
   }
   const inventory = getInventory();
   const evidence = getEvidence();
-  const ordinary = command === 'guide' ? getEndingChoices().find(ending => ending.id === 'ordinary') : null;
   const commands = {
     help: 'HELP / GUIDE / ROUTES / STATUS / ITEMS / FILES / INBOX / ENDING / TIME PAST|NOW|FUTURE / L-0 / ENTER <CODE>'
       + ' / ' + terminalLevelCodes.join(' / ')
@@ -643,12 +638,7 @@ const runTerminalCommand = (rawCommand) => {
     files: evidence.length ? evidence.map((record) => record.title).join(' / ') : '线索档案为空。',
     inbox: '收到 4 条来源未知的信息。请打开“宇宙信息档案”进行判断；判断之后仍可修改。',
     ending: '结局路线已打开。记录需要满足主线、信号调查或纪念品收藏等条件。',
-    guide: !ordinary ? '' : ordinary.available ? '回程记录齐全。输入 ENDING，查看《回到原点》。'
-      : !getWorldState().innerWorldUnlocked ? '检查实验柜 01、实验摘要和照明开关，收齐线索后输入 L-0。'
-      : !hasMemoryPage('labPage') ? '实验桌的摘要下面压着第一页。'
-      : !hasMemoryPage('level0Page') ? '检查里世界的门。留意黄色走廊里从出生点不远处开始反光的纸页。'
-      : !hasMemoryPage('level37Page') ? '实验柜 02 里玻璃瓶的倒影通往拱廊浴池。第三页在深水区蓝牌前的干燥池沿。'
-      : '两层的回程信号尚未收齐。输入 ROUTES 0 和 ROUTES 37 查询出口记录。',
+    guide: command === 'guide' ? terminalGuide() : '',
   };
   if (command === 'ending') showEndingScreen();
   const output = commands[command] ?? 'UNKNOWN INPUT · 输入 HELP 查看可用指令。';
@@ -662,6 +652,13 @@ document.addEventListener('submit', (event) => {
   if (event.target.id !== 'terminal-form') return;
   event.preventDefault();
   const input = event.target.elements.command;
+  if (input.disabled) return;
+  // Quick lookups must not clear a draft command or summon the on-screen keyboard.
+  const shortcut = event.submitter?.dataset.command;
+  if (shortcut) {
+    runTerminalCommand(shortcut);
+    return;
+  }
   const result = runTerminalCommand(input.value);
   if (result.entered) {
     input.disabled = true;
